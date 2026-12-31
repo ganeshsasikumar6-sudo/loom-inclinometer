@@ -1,72 +1,99 @@
 export class Inclinometer {
   constructor() {
-    // Tilt angle in radians (-maxAngle to +maxAngle)
+    // Roll (left-right) and Pitch (fore-aft) in radians
     this.angle = 0;
     this.angularVelocity = 0;
+    this.pitch = 0;
+    this.pitchVelocity = 0;
     this.maxAngle = 0.48; // ~27.5 degrees
 
-    // Plumb-bob swing angle relative to vertical
+    // 2D Plumb-bob swing relative to vertical center
     this.plumbAngle = 0;
     this.plumbVelocity = 0;
+    this.plumbPitch = 0;
+    this.plumbPitchVelocity = 0;
 
-    // Safe zone & stability state
-    this.safeZoneAngle = 0.22; // ~12.6 degrees
+    // Tighter safe zone for 4-node stability control
+    this.safeZoneAngle = 0.19; // ~10.9 degrees
     this.isStable = true;
-    this.stability = 1.0; // 0.0 (critical) to 1.0 (perfectly balanced)
+    this.stability = 1.0;
 
-    // Two balancing node heights (normalized -1 to 1)
-    this.leftNodeLoad = 0;
-    this.rightNodeLoad = 0;
+    // Four balancing nodes: [topLeft, topRight, bottomLeft, bottomRight]
+    this.nodes = [0, 0, 0, 0];
   }
 
   update(dt, input, player) {
-    // Player horizontal input shifts weight between the two balancing nodes
     let steer = 0;
     if (input.left) steer -= 1;
     if (input.right) steer += 1;
 
-    // Manual counter-balance adjustment (Q / E)
     let manualTilt = 0;
     if (input.tiltLeft) manualTilt -= 1;
     if (input.tiltRight) manualTilt += 1;
 
-    // Target tilt from player movement + slope gradient + manual adjustment
+    // Pitch responds to vertical velocity (jumping/falling) and tucking
+    const verticalFactor = Math.max(-1, Math.min(1, player.vy / 650));
+    const tuckFactor = input.tuck ? 0.18 : 0;
+    const targetPitch = verticalFactor * 0.22 + tuckFactor;
+
     const velocityFactor = player.vx / player.moveSpeed;
-    const slopeTilt = (player.currentSlope || 0) * 0.55;
-    const beamSensitivity = player.onBalanceBeam ? 1.35 : 1.0;
+    const slopeTilt = (player.currentSlope || 0) * 0.65;
+    const beamSensitivity = player.onBalanceBeam ? 1.45 : 1.0;
     const targetAngle =
-      (steer * 0.22 + velocityFactor * 0.16) * beamSensitivity +
+      (steer * 0.24 + velocityFactor * 0.18) * beamSensitivity +
       slopeTilt +
-      manualTilt * 0.34;
+      manualTilt * 0.36;
 
-    // Spring-damper for the two-node shuttle-weft beam
-    const beamStiffness = 28;
-    const beamDamping = 7.5;
-    const beamForce = (targetAngle - this.angle) * beamStiffness;
-    this.angularVelocity += beamForce * dt;
+    // Spring-damper for roll
+    const beamStiffness = 30;
+    const beamDamping = 6.8;
+    this.angularVelocity += (targetAngle - this.angle) * beamStiffness * dt;
     this.angularVelocity *= Math.exp(-beamDamping * dt);
-    this.angle += this.angularVelocity * dt;
-    this.angle = Math.max(-this.maxAngle, Math.min(this.maxAngle, this.angle));
+    this.angle = Math.max(
+      -this.maxAngle,
+      Math.min(this.maxAngle, this.angle + this.angularVelocity * dt)
+    );
 
-    // Update two balancing node loads
-    this.leftNodeLoad = -this.angle / this.maxAngle;
-    this.rightNodeLoad = this.angle / this.maxAngle;
+    // Spring-damper for pitch
+    this.pitchVelocity += (targetPitch - this.pitch) * 26 * dt;
+    this.pitchVelocity *= Math.exp(-7.0 * dt);
+    this.pitch = Math.max(
+      -this.maxAngle,
+      Math.min(this.maxAngle, this.pitch + this.pitchVelocity * dt)
+    );
 
-    // Plumb-bob responds to gravity (wants to hang at 0) + inertial kick from beam & player
-    const plumbStiffness = 34;
-    const plumbDamping = 5.2;
-    const targetPlumb = -this.angle * 0.85 - velocityFactor * 0.18;
-    const plumbForce = (targetPlumb - this.plumbAngle) * plumbStiffness;
-    this.plumbVelocity += plumbForce * dt;
+    // Four balancing node loads
+    const r = this.angle / this.maxAngle;
+    const p = this.pitch / this.maxAngle;
+    this.nodes = [
+      -r - p, // Top-Left
+      r - p,  // Top-Right
+      -r + p, // Bottom-Left
+      r + p,  // Bottom-Right
+    ];
+
+    // 2D Plumb-bob responds to both roll and pitch
+    const plumbStiffness = 36;
+    const plumbDamping = 4.8;
+    const targetPlumbX = -this.angle * 0.9 - velocityFactor * 0.2;
+    const targetPlumbY = -this.pitch * 0.85;
+
+    this.plumbVelocity += (targetPlumbX - this.plumbAngle) * plumbStiffness * dt;
     this.plumbVelocity *= Math.exp(-plumbDamping * dt);
     this.plumbAngle += this.plumbVelocity * dt;
 
-    // Evaluate safe zone
-    this.isStable = Math.abs(this.plumbAngle) <= this.safeZoneAngle;
+    this.plumbPitchVelocity +=
+      (targetPlumbY - this.plumbPitch) * plumbStiffness * dt;
+    this.plumbPitchVelocity *= Math.exp(-plumbDamping * dt);
+    this.plumbPitch += this.plumbPitchVelocity * dt;
+
+    // Evaluate 2D radial distance against safe zone
+    const radialDist = Math.hypot(this.plumbAngle, this.plumbPitch);
+    this.isStable = radialDist <= this.safeZoneAngle;
     if (this.isStable) {
-      this.stability = Math.min(1, this.stability + dt * 0.45);
+      this.stability = Math.min(1, this.stability + dt * 0.4);
     } else {
-      this.stability = Math.max(0, this.stability - dt * 0.35);
+      this.stability = Math.max(0, this.stability - dt * 0.4);
     }
   }
 }

@@ -342,76 +342,69 @@ function drawInclinometerHUD(ctx, inclinometer, viewportWidth) {
   ctx.fillStyle = "#f4d3a1";
   ctx.font = '600 12px "Segoe UI", system-ui, sans-serif';
   ctx.textAlign = "center";
-  ctx.fillText("Shuttle-Weft Inclinometer", px + panelW / 2, py + 20);
+  ctx.fillText("4-Node Shuttle-Weft", px + panelW / 2, py + 20);
 
   const cx = px + panelW / 2;
-  const cy = py + 58;
-  const halfSpan = 64;
+  const cy = py + 74;
+  const safeR = 26;
 
-  // Reference level arc
-  ctx.strokeStyle = "rgba(217, 195, 163, 0.25)";
+  // Safe zone circle
+  ctx.strokeStyle = stable
+    ? "rgba(107, 158, 100, 0.75)"
+    : "rgba(232, 168, 56, 0.65)";
+  ctx.fillStyle = stable
+    ? "rgba(107, 158, 100, 0.12)"
+    : "rgba(224, 90, 71, 0.1)";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(cx, cy, 48, Math.PI * 0.2, Math.PI * 0.8);
+  ctx.arc(cx, cy, safeR, 0, Math.PI * 2);
+  ctx.fill();
   ctx.stroke();
 
-  // Safe zone arc (green)
-  const safeStart = Math.PI * 0.5 - inclinometer.safeZoneAngle;
-  const safeEnd = Math.PI * 0.5 + inclinometer.safeZoneAngle;
-  ctx.strokeStyle = stable
-    ? "rgba(107, 158, 100, 0.85)"
-    : "rgba(232, 168, 56, 0.65)";
-  ctx.lineWidth = 4;
+  // Four balancing nodes arranged as a quad-weft frame
+  const spanX = 58;
+  const spanY = 26;
+  const tiltY = Math.sin(inclinometer.angle) * 14;
+  const pitchY = Math.sin(inclinometer.pitch || 0) * 12;
+
+  const nodes = [
+    { x: cx - spanX, y: cy - spanY - tiltY - pitchY, color: "#e05a47" }, // TL
+    { x: cx + spanX, y: cy - spanY + tiltY - pitchY, color: "#3b8ea5" }, // TR
+    { x: cx - spanX, y: cy + spanY - tiltY + pitchY, color: "#e8a838" }, // BL
+    { x: cx + spanX, y: cy + spanY + tiltY + pitchY, color: "#6b9e64" }, // BR
+  ];
+
+  // Connecting weft threads
+  ctx.strokeStyle = "rgba(232, 168, 56, 0.55)";
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(cx, cy, 48, safeStart, safeEnd);
+  ctx.moveTo(nodes[0].x, nodes[0].y);
+  ctx.lineTo(nodes[1].x, nodes[1].y);
+  ctx.lineTo(nodes[3].x, nodes[3].y);
+  ctx.lineTo(nodes[2].x, nodes[2].y);
+  ctx.closePath();
   ctx.stroke();
 
-  ctx.strokeStyle = "rgba(217, 195, 163, 0.45)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(cx, cy + 44);
-  ctx.lineTo(cx, cy + 54);
-  ctx.stroke();
-
-  // Two-node shuttle-weft beam
-  const dx = Math.cos(inclinometer.angle) * halfSpan;
-  const dy = Math.sin(inclinometer.angle) * halfSpan;
-  const leftX = cx - dx;
-  const leftY = cy - dy;
-  const rightX = cx + dx;
-  const rightY = cy + dy;
-
-  // Weft thread line
-  ctx.strokeStyle = "#e8a838";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(leftX, leftY);
-  ctx.lineTo(rightX, rightY);
-  ctx.stroke();
-
-  // Two balancing nodes
-  const drawNode = (nx, ny, color) => {
+  for (const n of nodes) {
     ctx.fillStyle = "#5b3b24";
     ctx.beginPath();
-    ctx.arc(nx, ny, 8, 0, Math.PI * 2);
+    ctx.arc(n.x, n.y, 6, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = n.color;
+    ctx.lineWidth = 2;
     ctx.stroke();
-  };
-  drawNode(leftX, leftY, "#e05a47");
-  drawNode(rightX, rightY, "#3b8ea5");
+  }
 
   // Center pivot
   ctx.fillStyle = "#f4d3a1";
   ctx.beginPath();
-  ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
   ctx.fill();
 
-  // Plumb-bob suspended from center pivot
-  const plumbLen = 58;
-  const bobX = cx + Math.sin(inclinometer.plumbAngle) * plumbLen;
-  const bobY = cy + Math.cos(inclinometer.plumbAngle) * plumbLen;
+  // 2D Plumb-bob
+  const bobX = cx + (inclinometer.plumbAngle / inclinometer.maxAngle) * 52;
+  const bobY =
+    cy + ((inclinometer.plumbPitch || 0) / inclinometer.maxAngle) * 28;
 
   ctx.strokeStyle = "#d9c3a3";
   ctx.lineWidth = 1.5;
@@ -423,10 +416,7 @@ function drawInclinometerHUD(ctx, inclinometer, viewportWidth) {
   // Brass plumb-bob weight (turns red when outside safe zone)
   ctx.fillStyle = stable ? "#6b9e64" : "#e05a47";
   ctx.beginPath();
-  ctx.moveTo(bobX, bobY + 9);
-  ctx.lineTo(bobX - 6, bobY - 2);
-  ctx.lineTo(bobX + 6, bobY - 2);
-  ctx.closePath();
+  ctx.arc(bobX, bobY, 6, 0, Math.PI * 2);
   ctx.fill();
 
   // Angle & stability status readout
