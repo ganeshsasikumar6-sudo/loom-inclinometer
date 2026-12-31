@@ -29,6 +29,7 @@ export function renderScene(
 
   if (inclinometer) {
     drawInclinometerHUD(ctx, inclinometer, vw);
+    drawBalanceHUD(ctx, inclinometer, cargo, vw);
   }
   if (cargo && cargo.statusMessage) {
     drawCargoStatusBanner(ctx, cargo.statusMessage, vw);
@@ -508,5 +509,105 @@ function drawCargoStatusBanner(ctx, message, viewportWidth) {
   ctx.font = '600 13px "Segoe UI", system-ui, sans-serif';
   ctx.textAlign = "center";
   ctx.fillText(message, viewportWidth / 2, y + 22);
+  ctx.restore();
+}
+
+function drawBalanceHUD(ctx, inclinometer, cargo, viewportWidth) {
+  const px = 16;
+  const py = 86;
+  const w = 268;
+  const h = 136;
+
+  ctx.save();
+  ctx.fillStyle = "rgba(24, 17, 13, 0.8)";
+  ctx.strokeStyle = "rgba(222, 184, 135, 0.32)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(px, py, w, h, 10);
+  ctx.fill();
+  ctx.stroke();
+
+  const innerX = px + 14;
+  const barW = w - 28;
+
+  // 1. Balance Meter
+  ctx.fillStyle = "#f4d3a1";
+  ctx.font = '600 11px "Segoe UI", system-ui, sans-serif';
+  ctx.textAlign = "left";
+  ctx.fillText("Balance Meter", innerX, py + 20);
+
+  const meterY = py + 27;
+  ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
+  ctx.fillRect(innerX, meterY, barW, 10);
+
+  // Safe zone highlight in center
+  const safeRatio = inclinometer.safeZoneAngle / inclinometer.maxAngle;
+  const safeW = barW * Math.min(1, safeRatio);
+  ctx.fillStyle = "rgba(107, 158, 100, 0.35)";
+  ctx.fillRect(innerX + (barW - safeW) / 2, meterY, safeW, 10);
+
+  // Plumb-bob needle on meter
+  const normPlumb = Math.max(
+    -1,
+    Math.min(1, inclinometer.plumbAngle / inclinometer.maxAngle)
+  );
+  const needleX = innerX + barW / 2 + normPlumb * (barW / 2 - 4);
+  ctx.fillStyle = inclinometer.isStable ? "#8fd186" : "#ff7b6b";
+  ctx.fillRect(needleX - 3, meterY - 2, 6, 14);
+
+  // 2. Cargo Stability Indicator
+  const cargoStability = cargo ? Math.round((1 - cargo.tipMeter) * 100) : 100;
+  ctx.fillStyle = "#f4d3a1";
+  ctx.fillText(`Cargo Stability: ${cargoStability}%`, innerX, py + 56);
+
+  const stabY = py + 63;
+  ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
+  ctx.fillRect(innerX, stabY, barW, 8);
+  ctx.fillStyle =
+    cargoStability > 60
+      ? "#6b9e64"
+      : cargoStability > 30
+        ? "#e8a838"
+        : "#e05a47";
+  ctx.fillRect(innerX, stabY, barW * (cargoStability / 100), 8);
+
+  // 3. Switchback Progress Display
+  let progress = 0;
+  if (cargo) {
+    if (cargo.delivered) {
+      progress = 100;
+    } else {
+      const totalClimb = cargo.startY - (cargo.goalY - cargo.height);
+      const climbed = cargo.startY - cargo.y;
+      progress = Math.max(
+        0,
+        Math.min(100, Math.round((climbed / totalClimb) * 100))
+      );
+    }
+  }
+  ctx.fillStyle = "#f4d3a1";
+  ctx.fillText(`Climb Progress: ${progress}%`, innerX, py + 89);
+
+  const progY = py + 96;
+  ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
+  ctx.fillRect(innerX, progY, barW, 8);
+  ctx.fillStyle = "#3b8ea5";
+  ctx.fillRect(innerX, progY, barW * (progress / 100), 8);
+
+  // 4. Contextual Instruction
+  let hint = "Walk to the tapestry bale and press F to carry.";
+  if (cargo) {
+    if (cargo.delivered) {
+      hint = "Delivery complete! Great balance.";
+    } else if (cargo.carried) {
+      hint = inclinometer.isStable
+        ? "Climb the switchbacks. Keep Q/E balanced."
+        : "Unstable! Press Q/E to center the plumb-bob.";
+    }
+  }
+  ctx.fillStyle = inclinometer.isStable ? "#d9c7b2" : "#ff9b8f";
+  ctx.font = '11px "Segoe UI", system-ui, sans-serif';
+  ctx.fillText(hint, innerX, py + 123);
+
   ctx.restore();
 }
