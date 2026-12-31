@@ -93,6 +93,21 @@ export function createWorld() {
       dx: 0,
       dy: 0,
     },
+    {
+      x: 1650,
+      y: 260,
+      baseX: 1650,
+      baseY: 260,
+      width: 100,
+      height: 18,
+      kind: "moving",
+      moveX: 55,
+      moveY: 0,
+      speed: 1.3,
+      phase: 0.6,
+      dx: 0,
+      dy: 0,
+    },
   ];
 
   // Weaving machines (looms) placed on the floor and platforms
@@ -207,12 +222,22 @@ export function createWorld() {
       color: "red",
       label: "STABLE",
     },
+    {
+      id: "barrier-upper-amber",
+      x: 2185,
+      y: 200,
+      width: 18,
+      height: 110,
+      color: "amber",
+      label: "CARGO",
+    },
   ];
 
   // Tangled warp thread obstacles (hang down over paths; tuck cargo with S/Down)
   const tangledThreads = [
     { x: 1320, y: 760, width: 46, height: 52 },
     { x: 1890, y: 448, width: 52, height: 54 },
+    { x: 2040, y: 170, width: 50, height: 52 },
   ];
 
   return {
