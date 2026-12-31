@@ -1,3 +1,5 @@
+import { isBarrierPassable } from "./player.js";
+
 export function renderScene(
   ctx,
   world,
@@ -22,6 +24,7 @@ export function renderScene(
   drawPlatforms(ctx, world);
   drawSpoolRacks(ctx, world);
   drawLooms(ctx, world, time);
+  drawBarriers(ctx, world, inclinometer, cargo);
   if (cargo) drawCargoAndGoal(ctx, cargo, player);
   drawPlayer(ctx, player);
 
@@ -430,6 +433,66 @@ function drawInclinometerHUD(ctx, inclinometer, viewportWidth) {
   );
 
   ctx.restore();
+}
+
+function drawBarriers(ctx, world, inclinometer, cargo) {
+  if (!world.barriers) return;
+
+  const palette = {
+    red: { solid: "#e05a47", glow: "rgba(224, 90, 71, 0.25)" },
+    amber: { solid: "#e8a838", glow: "rgba(232, 168, 56, 0.25)" },
+    cyan: { solid: "#3b8ea5", glow: "rgba(59, 142, 165, 0.25)" },
+  };
+
+  for (const b of world.barriers) {
+    const passable = isBarrierPassable(b, inclinometer, cargo);
+    const colors = palette[b.color] || palette.red;
+
+    ctx.save();
+    // Gate frame
+    ctx.fillStyle = "#3a271c";
+    ctx.fillRect(b.x - 2, b.y - 6, b.width + 4, 6);
+    ctx.fillRect(b.x - 2, b.y + b.height, b.width + 4, 6);
+
+    if (passable) {
+      // Faint dashed outline when passable
+      ctx.strokeStyle = colors.solid;
+      ctx.globalAlpha = 0.35;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      ctx.strokeRect(b.x, b.y, b.width, b.height);
+      ctx.setLineDash([]);
+    } else {
+      // Solid glowing thread barrier when locked
+      ctx.fillStyle = colors.glow;
+      ctx.fillRect(b.x - 4, b.y, b.width + 8, b.height);
+
+      ctx.fillStyle = colors.solid;
+      ctx.fillRect(b.x + 3, b.y, b.width - 6, b.height);
+
+      // Vertical woven thread stripes
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
+      ctx.lineWidth = 1.5;
+      for (let y = b.y + 8; y < b.y + b.height; y += 12) {
+        ctx.beginPath();
+        ctx.moveTo(b.x + 3, y);
+        ctx.lineTo(b.x + b.width - 3, y + 6);
+        ctx.stroke();
+      }
+    }
+
+    // Rule label above barrier
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = passable ? "#8fd186" : colors.solid;
+    ctx.font = '600 10px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = "center";
+    ctx.fillText(
+      passable ? `${b.label} (OPEN)` : b.label,
+      b.x + b.width / 2,
+      b.y - 12
+    );
+    ctx.restore();
+  }
 }
 
 function drawCargoAndGoal(ctx, cargo, player) {

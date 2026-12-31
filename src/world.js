@@ -136,6 +136,37 @@ export function createWorld() {
     { x: 2020, y: 40, width: 200, height: 60 },
   ];
 
+  // Color-coded barriers (red: STABLE, amber: CARGO, cyan: FREE)
+  const barriers = [
+    {
+      id: "barrier-cyan",
+      x: 1050,
+      y: 850,
+      width: 18,
+      height: 110,
+      color: "cyan",
+      label: "FREE",
+    },
+    {
+      id: "barrier-amber",
+      x: 1650,
+      y: 460,
+      width: 18,
+      height: 110,
+      color: "amber",
+      label: "CARGO",
+    },
+    {
+      id: "barrier-red",
+      x: 2020,
+      y: 440,
+      width: 18,
+      height: 110,
+      color: "red",
+      label: "STABLE",
+    },
+  ];
+
   return {
     width: WORLD_WIDTH,
     height: WORLD_HEIGHT,
@@ -144,5 +175,6 @@ export function createWorld() {
     hangingThreads,
     spoolRacks,
     skylights,
+    barriers,
   };
 }

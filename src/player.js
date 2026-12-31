@@ -29,7 +29,7 @@ export class Player {
     this.walkCycle = 0;
   }
 
-  update(dt, input, world) {
+  update(dt, input, world, inclinometer, cargo) {
     // Horizontal movement with smooth acceleration
     let moveDir = 0;
     if (input.left) moveDir -= 1;
@@ -79,10 +79,35 @@ export class Player {
     this.vy = Math.min(this.vy + this.gravity * dt, this.maxFallSpeed);
 
     // Move horizontally and clamp to world
+    const prevX = this.x;
     this.x += this.vx * dt;
     if (this.x < 0) this.x = 0;
     if (this.x + this.width > world.width) {
       this.x = world.width - this.width;
+    }
+
+    // Check color-coded barriers
+    if (world.barriers) {
+      for (const b of world.barriers) {
+        const passable = isBarrierPassable(b, inclinometer, cargo);
+        if (passable) continue;
+
+        const overlapX =
+          this.x + this.width > b.x && this.x < b.x + b.width;
+        const overlapY =
+          this.y + this.height > b.y && this.y < b.y + b.height;
+
+        if (overlapX && overlapY) {
+          if (prevX + this.width <= b.x) {
+            this.x = b.x - this.width;
+          } else if (prevX >= b.x + b.width) {
+            this.x = b.x + b.width;
+          } else {
+            this.x = prevX;
+          }
+          this.vx = 0;
+        }
+      }
     }
 
     // Move vertically and resolve platform collisions
@@ -127,4 +152,17 @@ export class Player {
       this.walkCycle = 0;
     }
   }
+}
+
+export function isBarrierPassable(barrier, inclinometer, cargo) {
+  if (barrier.color === "red") {
+    return inclinometer ? inclinometer.isStable : true;
+  }
+  if (barrier.color === "amber") {
+    return cargo ? cargo.carried : false;
+  }
+  if (barrier.color === "cyan") {
+    return cargo ? !cargo.carried : true;
+  }
+  return true;
 }

@@ -72,7 +72,7 @@ function gameLoop(now) {
   const dt = Math.min((now - lastTime) / 1000, 0.05);
   lastTime = now;
 
-  player.update(dt, input, world);
+  player.update(dt, input, world, inclinometer, cargo);
   inclinometer.update(dt, input, player);
   cargo.update(dt, player, inclinometer);
   camera.update(dt, player, world);
