@@ -9,30 +9,67 @@ export class Player {
     this.vy = 0;
 
     this.moveSpeed = 340;
-    this.jumpVelocity = -640;
+    this.groundAccel = 2600;
+    this.airAccel = 1800;
+    this.jumpVelocity = -650;
     this.gravity = 1650;
     this.maxFallSpeed = 950;
 
     this.onGround = false;
+    this.coyoteTime = 0.1;
+    this.coyoteTimer = 0;
+    this.jumpBufferTime = 0.12;
+    this.jumpBufferTimer = 0;
+    this.prevJumpHeld = false;
+
     this.facing = 1; // 1 = right, -1 = left
     this.walkCycle = 0;
   }
 
   update(dt, input, world) {
-    // Horizontal movement
+    // Horizontal movement with smooth acceleration
     let moveDir = 0;
     if (input.left) moveDir -= 1;
     if (input.right) moveDir += 1;
 
-    this.vx = moveDir * this.moveSpeed;
+    const targetVx = moveDir * this.moveSpeed;
+    const accel = this.onGround ? this.groundAccel : this.airAccel;
+    if (this.vx < targetVx) {
+      this.vx = Math.min(this.vx + accel * dt, targetVx);
+    } else if (this.vx > targetVx) {
+      this.vx = Math.max(this.vx - accel * dt, targetVx);
+    }
+
     if (moveDir !== 0) {
       this.facing = moveDir;
     }
 
-    // Jump
-    if (input.jump && this.onGround) {
+    // Coyote time & jump buffering
+    if (this.onGround) {
+      this.coyoteTimer = this.coyoteTime;
+    } else {
+      this.coyoteTimer = Math.max(0, this.coyoteTimer - dt);
+    }
+
+    const jumpJustPressed = input.jump && !this.prevJumpHeld;
+    if (jumpJustPressed) {
+      this.jumpBufferTimer = this.jumpBufferTime;
+    } else {
+      this.jumpBufferTimer = Math.max(0, this.jumpBufferTimer - dt);
+    }
+    this.prevJumpHeld = input.jump;
+
+    // Execute jump if buffered and within coyote time
+    if (this.jumpBufferTimer > 0 && this.coyoteTimer > 0) {
       this.vy = this.jumpVelocity;
       this.onGround = false;
+      this.coyoteTimer = 0;
+      this.jumpBufferTimer = 0;
+    }
+
+    // Variable jump height when releasing jump early
+    if (!input.jump && this.vy < -220) {
+      this.vy *= Math.pow(0.45, dt * 10);
     }
 
     // Gravity

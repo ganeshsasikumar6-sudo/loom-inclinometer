@@ -32,6 +32,14 @@ window.addEventListener("resize", resizeCanvas);
 resizeCanvas();
 
 window.addEventListener("keydown", (e) => {
+  if (
+    e.code === "ArrowLeft" ||
+    e.code === "ArrowRight" ||
+    e.code === "ArrowUp" ||
+    e.code === "Space"
+  ) {
+    e.preventDefault();
+  }
   if (e.code === "ArrowLeft" || e.code === "KeyA") input.left = true;
   if (e.code === "ArrowRight" || e.code === "KeyD") input.right = true;
   if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
