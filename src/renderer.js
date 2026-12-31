@@ -7,6 +7,7 @@ export function renderScene(
   camera,
   inclinometer,
   cargo,
+  barrierCycle,
   time
 ) {
   const { viewportWidth: vw, viewportHeight: vh } = camera;
@@ -24,7 +25,13 @@ export function renderScene(
   drawPlatforms(ctx, world);
   drawSpoolRacks(ctx, world);
   drawLooms(ctx, world, time);
-  drawBarriers(ctx, world, inclinometer, cargo);
+  drawBarriers(
+    ctx,
+    world,
+    inclinometer,
+    cargo,
+    barrierCycle ? barrierCycle.activeColor : null
+  );
   if (cargo) drawCargoAndGoal(ctx, cargo, player);
   drawPlayer(ctx, player);
 
@@ -33,6 +40,9 @@ export function renderScene(
   if (inclinometer) {
     drawInclinometerHUD(ctx, inclinometer, vw);
     drawBalanceHUD(ctx, inclinometer, cargo, vw);
+  }
+  if (barrierCycle) {
+    drawBarrierCycleHUD(ctx, barrierCycle, vw);
   }
   if (cargo && cargo.statusMessage) {
     drawCargoStatusBanner(ctx, cargo.statusMessage, vw);
@@ -435,7 +445,7 @@ function drawInclinometerHUD(ctx, inclinometer, viewportWidth) {
   ctx.restore();
 }
 
-function drawBarriers(ctx, world, inclinometer, cargo) {
+function drawBarriers(ctx, world, inclinometer, cargo, activeColor) {
   if (!world.barriers) return;
 
   const palette = {
@@ -445,7 +455,7 @@ function drawBarriers(ctx, world, inclinometer, cargo) {
   };
 
   for (const b of world.barriers) {
-    const passable = isBarrierPassable(b, inclinometer, cargo);
+    const passable = isBarrierPassable(b, inclinometer, cargo, activeColor);
     const colors = palette[b.color] || palette.red;
 
     ctx.save();
@@ -681,5 +691,52 @@ function drawBalanceHUD(ctx, inclinometer, cargo, viewportWidth) {
   ctx.font = '11px "Segoe UI", system-ui, sans-serif';
   ctx.fillText(hint, innerX, py + 123);
 
+  ctx.restore();
+}
+
+function drawBarrierCycleHUD(ctx, barrierCycle, viewportWidth) {
+  const colorMap = {
+    red: "#e05a47",
+    amber: "#e8a838",
+    cyan: "#3b8ea5",
+  };
+  const px = viewportWidth - 226;
+  const py = 192;
+  const w = 210;
+  const h = 58;
+
+  ctx.save();
+  ctx.fillStyle = "rgba(24, 17, 13, 0.82)";
+  ctx.strokeStyle = colorMap[barrierCycle.activeColor] || "#f4d3a1";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(px, py, w, h, 10);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#f4d3a1";
+  ctx.font = '600 11px "Segoe UI", system-ui, sans-serif';
+  ctx.textAlign = "left";
+  ctx.fillText(
+    `Barrier Phase: ${barrierCycle.activeColor.toUpperCase()}`,
+    px + 12,
+    py + 20
+  );
+
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#d9c7b2";
+  ctx.fillText(`${barrierCycle.remaining.toFixed(1)}s`, px + w - 12, py + 20);
+
+  // Countdown bar
+  const barW = w - 24;
+  ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+  ctx.fillRect(px + 12, py + 29, barW, 8);
+  ctx.fillStyle = colorMap[barrierCycle.activeColor] || "#f4d3a1";
+  ctx.fillRect(px + 12, py + 29, barW * (1 - barrierCycle.progress), 8);
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#b8a692";
+  ctx.font = '10px "Segoe UI", system-ui, sans-serif';
+  ctx.fillText(`Next: ${barrierCycle.nextColor.toUpperCase()}`, px + 12, py + 50);
   ctx.restore();
 }

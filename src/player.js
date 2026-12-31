@@ -29,7 +29,7 @@ export class Player {
     this.walkCycle = 0;
   }
 
-  update(dt, input, world, inclinometer, cargo) {
+  update(dt, input, world, inclinometer, cargo, activeColor) {
     // Horizontal movement with smooth acceleration
     let moveDir = 0;
     if (input.left) moveDir -= 1;
@@ -89,7 +89,7 @@ export class Player {
     // Check color-coded barriers
     if (world.barriers) {
       for (const b of world.barriers) {
-        const passable = isBarrierPassable(b, inclinometer, cargo);
+        const passable = isBarrierPassable(b, inclinometer, cargo, activeColor);
         if (passable) continue;
 
         const overlapX =
@@ -154,7 +154,10 @@ export class Player {
   }
 }
 
-export function isBarrierPassable(barrier, inclinometer, cargo) {
+export function isBarrierPassable(barrier, inclinometer, cargo, activeColor) {
+  if (activeColor && barrier.color !== activeColor) {
+    return false;
+  }
   if (barrier.color === "red") {
     return inclinometer ? inclinometer.isStable : true;
   }

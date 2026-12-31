@@ -67,16 +67,40 @@ window.addEventListener("keyup", (e) => {
 });
 
 let lastTime = performance.now();
+const CYCLE_COLORS = ["cyan", "amber", "red"];
+const CYCLE_DURATION = 4.0; // seconds per color phase
 
 function gameLoop(now) {
   const dt = Math.min((now - lastTime) / 1000, 0.05);
   lastTime = now;
 
-  player.update(dt, input, world, inclinometer, cargo);
+  const elapsedSec = now / 1000;
+  const totalCycle = CYCLE_COLORS.length * CYCLE_DURATION;
+  const cyclePos = elapsedSec % totalCycle;
+  const phaseIndex = Math.floor(cyclePos / CYCLE_DURATION);
+  const activeColor = CYCLE_COLORS[phaseIndex];
+  const phaseProgress = (cyclePos % CYCLE_DURATION) / CYCLE_DURATION;
+  const barrierCycle = {
+    activeColor,
+    nextColor: CYCLE_COLORS[(phaseIndex + 1) % CYCLE_COLORS.length],
+    remaining: CYCLE_DURATION - (cyclePos % CYCLE_DURATION),
+    progress: phaseProgress,
+  };
+
+  player.update(dt, input, world, inclinometer, cargo, activeColor);
   inclinometer.update(dt, input, player);
   cargo.update(dt, player, inclinometer);
   camera.update(dt, player, world);
-  renderScene(ctx, world, player, camera, inclinometer, cargo, now / 1000);
+  renderScene(
+    ctx,
+    world,
+    player,
+    camera,
+    inclinometer,
+    cargo,
+    barrierCycle,
+    elapsedSec
+  );
 
   requestAnimationFrame(gameLoop);
 }
