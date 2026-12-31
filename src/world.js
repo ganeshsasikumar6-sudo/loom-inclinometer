@@ -87,6 +87,22 @@ export function createWorld() {
       currentAngle: 0,
     },
     { x: 2810, y: 300, width: 150, height: 22, kind: "beam" },
+    {
+      x: 2910,
+      y: 220,
+      baseX: 2910,
+      baseY: 220,
+      width: 80,
+      height: 18,
+      kind: "moving",
+      moveX: 0,
+      moveY: 65,
+      speed: 1.8,
+      phase: 0.3,
+      dx: 0,
+      dy: 0,
+    },
+    { x: 2790, y: 140, width: 130, height: 22, kind: "beam" },
 
     // Moving platforms (horizontal & vertical)
     {
@@ -257,6 +273,15 @@ export function createWorld() {
       color: "amber",
       label: "CARGO",
     },
+    {
+      id: "barrier-final-red",
+      x: 2610,
+      y: 150,
+      width: 18,
+      height: 110,
+      color: "red",
+      label: "STABLE",
+    },
   ];
 
   // Tangled warp thread obstacles (hang down over paths; tuck cargo with S/Down)
@@ -264,6 +289,7 @@ export function createWorld() {
     { x: 1320, y: 760, width: 46, height: 52 },
     { x: 1890, y: 448, width: 52, height: 54 },
     { x: 2040, y: 170, width: 50, height: 52 },
+    { x: 2730, y: 185, width: 52, height: 52 },
   ];
 
   return {
