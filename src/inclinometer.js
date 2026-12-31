@@ -44,9 +44,9 @@ export class Inclinometer {
       slopeTilt +
       manualTilt * 0.36;
 
-    // Spring-damper for roll
-    const beamStiffness = 30;
-    const beamDamping = 6.8;
+    // Spring-damper for roll (responsive for rapid repositioning)
+    const beamStiffness = manualTilt !== 0 ? 44 : 30;
+    const beamDamping = manualTilt !== 0 ? 9.0 : 6.8;
     this.angularVelocity += (targetAngle - this.angle) * beamStiffness * dt;
     this.angularVelocity *= Math.exp(-beamDamping * dt);
     this.angle = Math.max(
@@ -73,8 +73,8 @@ export class Inclinometer {
     ];
 
     // 2D Plumb-bob responds to both roll and pitch
-    const plumbStiffness = 36;
-    const plumbDamping = 4.8;
+    const plumbStiffness = manualTilt !== 0 ? 48 : 36;
+    const plumbDamping = manualTilt !== 0 ? 6.5 : 4.8;
     const targetPlumbX = -this.angle * 0.9 - velocityFactor * 0.2;
     const targetPlumbY = -this.pitch * 0.85;
 

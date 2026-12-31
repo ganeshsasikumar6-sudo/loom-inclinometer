@@ -385,10 +385,13 @@ function drawInclinometerHUD(ctx, inclinometer, viewportWidth) {
   ctx.closePath();
   ctx.stroke();
 
-  for (const n of nodes) {
-    ctx.fillStyle = "#5b3b24";
+  for (let i = 0; i < nodes.length; i++) {
+    const n = nodes[i];
+    const load = inclinometer.nodes ? Math.abs(inclinometer.nodes[i]) : 0;
+    const radius = 5.5 + Math.min(3.5, load * 2.5);
+    ctx.fillStyle = load > 0.7 ? n.color : "#5b3b24";
     ctx.beginPath();
-    ctx.arc(n.x, n.y, 6, 0, Math.PI * 2);
+    ctx.arc(n.x, n.y, radius, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = n.color;
     ctx.lineWidth = 2;
