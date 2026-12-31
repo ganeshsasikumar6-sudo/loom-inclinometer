@@ -93,9 +93,17 @@ export class Player {
       for (const plat of world.platforms) {
         const withinX =
           this.x + this.width > plat.x + 4 && this.x < plat.x + plat.width - 4;
+        if (!withinX) continue;
 
-        if (withinX && prevBottom <= plat.y + 6 && newBottom >= plat.y) {
-          this.y = plat.y - this.height;
+        let surfaceY = plat.y;
+        if (plat.kind === "slope") {
+          const centerX = this.x + this.width / 2;
+          const t = Math.max(0, Math.min(1, (centerX - plat.x) / plat.width));
+          surfaceY = plat.y + (plat.yEnd - plat.y) * t;
+        }
+
+        if (prevBottom <= surfaceY + 10 && newBottom >= surfaceY) {
+          this.y = surfaceY - this.height;
           this.vy = 0;
           this.onGround = true;
           break;

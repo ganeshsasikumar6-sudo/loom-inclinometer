@@ -1,4 +1,12 @@
-export function renderScene(ctx, world, player, camera, inclinometer, time) {
+export function renderScene(
+  ctx,
+  world,
+  player,
+  camera,
+  inclinometer,
+  cargo,
+  time
+) {
   const { viewportWidth: vw, viewportHeight: vh } = camera;
 
   // Clear viewport
@@ -14,12 +22,16 @@ export function renderScene(ctx, world, player, camera, inclinometer, time) {
   drawPlatforms(ctx, world);
   drawSpoolRacks(ctx, world);
   drawLooms(ctx, world, time);
+  if (cargo) drawCargoAndGoal(ctx, cargo, player);
   drawPlayer(ctx, player);
 
   ctx.restore();
 
   if (inclinometer) {
     drawInclinometerHUD(ctx, inclinometer, vw);
+  }
+  if (cargo && cargo.statusMessage) {
+    drawCargoStatusBanner(ctx, cargo.statusMessage, vw);
   }
 }
 
@@ -105,7 +117,25 @@ function drawHangingThreads(ctx, world, time) {
 
 function drawPlatforms(ctx, world) {
   for (const plat of world.platforms) {
-    if (plat.kind === "floor") {
+    if (plat.kind === "slope") {
+      ctx.save();
+      ctx.fillStyle = "#7c5335";
+      ctx.beginPath();
+      ctx.moveTo(plat.x, plat.y);
+      ctx.lineTo(plat.x + plat.width, plat.yEnd);
+      ctx.lineTo(plat.x + plat.width, plat.yEnd + plat.height);
+      ctx.lineTo(plat.x, plat.y + plat.height);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "#9c6b46";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(plat.x, plat.y);
+      ctx.lineTo(plat.x + plat.width, plat.yEnd);
+      ctx.stroke();
+      ctx.restore();
+    } else if (plat.kind === "floor") {
       ctx.fillStyle = "#5c3d28";
       ctx.fillRect(plat.x, plat.y, plat.width, plat.height);
 
@@ -389,5 +419,94 @@ function drawInclinometerHUD(ctx, inclinometer, viewportWidth) {
     py + panelH - 10
   );
 
+  ctx.restore();
+}
+
+function drawCargoAndGoal(ctx, cargo, player) {
+  // Delivery zone marker
+  ctx.save();
+  ctx.fillStyle = cargo.delivered
+    ? "rgba(107, 158, 100, 0.25)"
+    : "rgba(232, 168, 56, 0.2)";
+  ctx.strokeStyle = cargo.delivered ? "#6b9e64" : "#e8a838";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([5, 4]);
+  ctx.strokeRect(cargo.goalX, cargo.goalY - 46, cargo.goalWidth, 46);
+  ctx.fillRect(cargo.goalX, cargo.goalY - 46, cargo.goalWidth, 46);
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = "#f4d3a1";
+  ctx.font = '600 11px "Segoe UI", system-ui, sans-serif';
+  ctx.textAlign = "center";
+  ctx.fillText(
+    cargo.delivered ? "DELIVERED" : "DROP ZONE",
+    cargo.goalX + cargo.goalWidth / 2,
+    cargo.goalY - 52
+  );
+
+  // Draw movable tapestry bale cargo
+  const cx = cargo.x + cargo.width / 2;
+  const cy = cargo.y + cargo.height / 2;
+  ctx.translate(cx, cy);
+  ctx.rotate(cargo.tilt);
+
+  // Bale body
+  ctx.fillStyle = "#c96480";
+  ctx.fillRect(-cargo.width / 2, -cargo.height / 2, cargo.width, cargo.height);
+  // Decorative woven stripes
+  ctx.fillStyle = "#e8a838";
+  ctx.fillRect(-cargo.width / 2, -6, cargo.width, 5);
+  ctx.fillStyle = "#3b8ea5";
+  ctx.fillRect(-cargo.width / 2, 4, cargo.width, 4);
+  // Rope bindings
+  ctx.strokeStyle = "#d9c3a3";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(-cargo.width / 2, -cargo.height / 2, cargo.width, cargo.height);
+  ctx.restore();
+
+  // Tipping warning bar above cargo when carried
+  if (cargo.carried && cargo.tipMeter > 0.02) {
+    const barW = 44;
+    const barX = cargo.x + cargo.width / 2 - barW / 2;
+    const barY = cargo.y - 14;
+    ctx.fillStyle = "rgba(0,0,0,0.6)";
+    ctx.fillRect(barX, barY, barW, 6);
+    ctx.fillStyle = cargo.tipMeter > 0.65 ? "#e05a47" : "#e8a838";
+    ctx.fillRect(barX, barY, barW * cargo.tipMeter, 6);
+  }
+
+  // Pickup hint when nearby
+  if (!cargo.carried && !cargo.delivered) {
+    const dist = Math.hypot(
+      player.x + player.width / 2 - cx,
+      player.y + player.height / 2 - cy
+    );
+    if (dist < 75) {
+      ctx.fillStyle = "#f4d3a1";
+      ctx.font = '600 11px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = "center";
+      ctx.fillText("Press F to Carry", cx, cargo.y - 10);
+    }
+  }
+}
+
+function drawCargoStatusBanner(ctx, message, viewportWidth) {
+  ctx.save();
+  ctx.fillStyle = "rgba(24, 17, 13, 0.85)";
+  ctx.strokeStyle = "rgba(232, 168, 56, 0.6)";
+  ctx.lineWidth = 1.5;
+  const w = 360;
+  const h = 34;
+  const x = (viewportWidth - w) / 2;
+  const y = 20;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 8);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#f5eadc";
+  ctx.font = '600 13px "Segoe UI", system-ui, sans-serif';
+  ctx.textAlign = "center";
+  ctx.fillText(message, viewportWidth / 2, y + 22);
   ctx.restore();
 }

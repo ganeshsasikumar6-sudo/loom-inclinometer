@@ -34,6 +34,9 @@ export function createWorld() {
     { x: 1920, y: 680, width: 340, height: 24, kind: "plank" },
     { x: 1580, y: 540, width: 320, height: 26, kind: "beam" },
     { x: 1980, y: 430, width: 280, height: 24, kind: "plank" },
+
+    // Sloped bridge platform for cargo transport
+    { x: 760, y: 960, width: 340, height: 22, kind: "slope", yEnd: 870 },
   ];
 
   // Weaving machines (looms) placed on the floor and platforms

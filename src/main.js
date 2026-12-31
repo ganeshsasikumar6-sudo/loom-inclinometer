@@ -2,6 +2,7 @@ import { createWorld } from "./world.js";
 import { Player } from "./player.js";
 import { Camera } from "./camera.js";
 import { Inclinometer } from "./inclinometer.js";
+import { Cargo } from "./cargo.js";
 import { renderScene } from "./renderer.js";
 
 const canvas = document.getElementById("game-canvas");
@@ -11,6 +12,7 @@ const world = createWorld();
 const player = new Player(120, 880);
 const camera = new Camera(window.innerWidth, window.innerHeight);
 const inclinometer = new Inclinometer();
+const cargo = new Cargo(690, 930, 1080, 960);
 
 const input = {
   left: false,
@@ -51,6 +53,7 @@ window.addEventListener("keydown", (e) => {
   }
   if (e.code === "KeyQ") input.tiltLeft = true;
   if (e.code === "KeyE") input.tiltRight = true;
+  if (e.code === "KeyF") cargo.toggleCarry(player);
 });
 
 window.addEventListener("keyup", (e) => {
@@ -71,8 +74,9 @@ function gameLoop(now) {
 
   player.update(dt, input, world);
   inclinometer.update(dt, input, player);
+  cargo.update(dt, player, inclinometer);
   camera.update(dt, player, world);
-  renderScene(ctx, world, player, camera, inclinometer, now / 1000);
+  renderScene(ctx, world, player, camera, inclinometer, cargo, now / 1000);
 
   requestAnimationFrame(gameLoop);
 }
