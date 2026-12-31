@@ -9,6 +9,11 @@ export class Inclinometer {
     this.plumbAngle = 0;
     this.plumbVelocity = 0;
 
+    // Safe zone & stability state
+    this.safeZoneAngle = 0.22; // ~12.6 degrees
+    this.isStable = true;
+    this.stability = 1.0; // 0.0 (critical) to 1.0 (perfectly balanced)
+
     // Two balancing node heights (normalized -1 to 1)
     this.leftNodeLoad = 0;
     this.rightNodeLoad = 0;
@@ -20,9 +25,15 @@ export class Inclinometer {
     if (input.left) steer -= 1;
     if (input.right) steer += 1;
 
-    // Target tilt from player input and velocity
+    // Manual counter-balance adjustment (Q / E)
+    let manualTilt = 0;
+    if (input.tiltLeft) manualTilt -= 1;
+    if (input.tiltRight) manualTilt += 1;
+
+    // Target tilt from player movement + manual adjustment
     const velocityFactor = player.vx / player.moveSpeed;
-    const targetAngle = (steer * 0.22 + velocityFactor * 0.16);
+    const targetAngle =
+      steer * 0.22 + velocityFactor * 0.16 + manualTilt * 0.32;
 
     // Spring-damper for the two-node shuttle-weft beam
     const beamStiffness = 28;
@@ -45,5 +56,13 @@ export class Inclinometer {
     this.plumbVelocity += plumbForce * dt;
     this.plumbVelocity *= Math.exp(-plumbDamping * dt);
     this.plumbAngle += this.plumbVelocity * dt;
+
+    // Evaluate safe zone
+    this.isStable = Math.abs(this.plumbAngle) <= this.safeZoneAngle;
+    if (this.isStable) {
+      this.stability = Math.min(1, this.stability + dt * 0.45);
+    } else {
+      this.stability = Math.max(0, this.stability - dt * 0.35);
+    }
   }
 }

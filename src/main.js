@@ -16,6 +16,8 @@ const input = {
   left: false,
   right: false,
   jump: false,
+  tiltLeft: false,
+  tiltRight: false,
 };
 
 function resizeCanvas() {
@@ -47,6 +49,8 @@ window.addEventListener("keydown", (e) => {
   if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
     input.jump = true;
   }
+  if (e.code === "KeyQ") input.tiltLeft = true;
+  if (e.code === "KeyE") input.tiltRight = true;
 });
 
 window.addEventListener("keyup", (e) => {
@@ -55,6 +59,8 @@ window.addEventListener("keyup", (e) => {
   if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
     input.jump = false;
   }
+  if (e.code === "KeyQ") input.tiltLeft = false;
+  if (e.code === "KeyE") input.tiltRight = false;
 });
 
 let lastTime = performance.now();

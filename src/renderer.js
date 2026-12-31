@@ -267,15 +267,18 @@ function drawPlayer(ctx, player) {
 
 function drawInclinometerHUD(ctx, inclinometer, viewportWidth) {
   const panelW = 210;
-  const panelH = 148;
+  const panelH = 166;
   const px = viewportWidth - panelW - 16;
   const py = 16;
+  const stable = inclinometer.isStable;
 
-  // Panel background
+  // Panel background with stable/unstable border feedback
   ctx.save();
-  ctx.fillStyle = "rgba(24, 17, 13, 0.78)";
-  ctx.strokeStyle = "rgba(222, 184, 135, 0.35)";
-  ctx.lineWidth = 1.5;
+  ctx.fillStyle = "rgba(24, 17, 13, 0.82)";
+  ctx.strokeStyle = stable
+    ? "rgba(107, 158, 100, 0.75)"
+    : "rgba(224, 90, 71, 0.9)";
+  ctx.lineWidth = stable ? 1.5 : 2.5;
   ctx.beginPath();
   ctx.roundRect(px, py, panelW, panelH, 10);
   ctx.fill();
@@ -291,13 +294,26 @@ function drawInclinometerHUD(ctx, inclinometer, viewportWidth) {
   const cy = py + 58;
   const halfSpan = 64;
 
-  // Reference level arc & center tick
+  // Reference level arc
   ctx.strokeStyle = "rgba(217, 195, 163, 0.25)";
-  ctx.lineWidth = 1;
+  ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.arc(cx, cy, 48, Math.PI * 0.2, Math.PI * 0.8);
   ctx.stroke();
 
+  // Safe zone arc (green)
+  const safeStart = Math.PI * 0.5 - inclinometer.safeZoneAngle;
+  const safeEnd = Math.PI * 0.5 + inclinometer.safeZoneAngle;
+  ctx.strokeStyle = stable
+    ? "rgba(107, 158, 100, 0.85)"
+    : "rgba(232, 168, 56, 0.65)";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 48, safeStart, safeEnd);
+  ctx.stroke();
+
+  ctx.strokeStyle = "rgba(217, 195, 163, 0.45)";
+  ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(cx, cy + 44);
   ctx.lineTo(cx, cy + 54);
@@ -350,8 +366,8 @@ function drawInclinometerHUD(ctx, inclinometer, viewportWidth) {
   ctx.lineTo(bobX, bobY);
   ctx.stroke();
 
-  // Brass plumb-bob weight
-  ctx.fillStyle = "#e8a838";
+  // Brass plumb-bob weight (turns red when outside safe zone)
+  ctx.fillStyle = stable ? "#6b9e64" : "#e05a47";
   ctx.beginPath();
   ctx.moveTo(bobX, bobY + 9);
   ctx.lineTo(bobX - 6, bobY - 2);
@@ -359,11 +375,19 @@ function drawInclinometerHUD(ctx, inclinometer, viewportWidth) {
   ctx.closePath();
   ctx.fill();
 
-  // Angle readout
+  // Angle & stability status readout
   const deg = Math.round((inclinometer.angle * 180) / Math.PI);
   ctx.fillStyle = "#d9c7b2";
   ctx.font = '11px "Segoe UI", system-ui, sans-serif';
-  ctx.fillText(`Tilt: ${deg >= 0 ? "+" : ""}${deg}°`, cx, py + panelH - 10);
+  ctx.fillText(`Tilt: ${deg >= 0 ? "+" : ""}${deg}°`, cx, py + panelH - 26);
+
+  ctx.fillStyle = stable ? "#8fd186" : "#ff7b6b";
+  ctx.font = '600 11px "Segoe UI", system-ui, sans-serif';
+  ctx.fillText(
+    stable ? "STABLE" : "UNSTABLE — BALANCE (Q/E)",
+    cx,
+    py + panelH - 10
+  );
 
   ctx.restore();
 }
