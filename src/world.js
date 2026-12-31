@@ -52,6 +52,16 @@ export function createWorld() {
     { x: 2050, y: 550, width: 140, height: 18, kind: "slope", yEnd: 470 },
     { x: 2190, y: 470, width: 120, height: 22, kind: "beam" },
 
+    // Phase 14: Advanced Switchback Routes (longer, steeper, narrow turns)
+    { x: 1920, y: 390, width: 270, height: 18, kind: "slope", yEnd: 470 },
+    { x: 1830, y: 390, width: 90, height: 18, kind: "plank" },
+    { x: 1920, y: 390, width: 260, height: 18, kind: "slope", yEnd: 310 },
+    { x: 2180, y: 310, width: 85, height: 18, kind: "plank" },
+    { x: 1930, y: 260, width: 250, height: 18, kind: "slope", yEnd: 310 },
+    { x: 1790, y: 260, width: 140, height: 18, kind: "balance-beam" },
+    { x: 1930, y: 260, width: 270, height: 18, kind: "slope", yEnd: 200 },
+    { x: 2200, y: 200, width: 130, height: 22, kind: "beam" },
+
     // Moving platforms (horizontal & vertical)
     {
       x: 840,
