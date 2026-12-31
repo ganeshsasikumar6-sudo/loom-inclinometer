@@ -45,6 +45,12 @@ export function createWorld() {
     { x: 1090, y: 700, width: 110, height: 20, kind: "plank" },
     { x: 1200, y: 700, width: 300, height: 20, kind: "slope", yEnd: 570 },
     { x: 1500, y: 570, width: 140, height: 22, kind: "beam" },
+
+    // Phase 8: First Challenge Area (narrow platforms, slopes, two-node balance beams)
+    { x: 1690, y: 550, width: 95, height: 18, kind: "plank" },
+    { x: 1830, y: 550, width: 180, height: 18, kind: "balance-beam" },
+    { x: 2050, y: 550, width: 140, height: 18, kind: "slope", yEnd: 470 },
+    { x: 2190, y: 470, width: 120, height: 22, kind: "beam" },
   ];
 
   // Weaving machines (looms) placed on the floor and platforms

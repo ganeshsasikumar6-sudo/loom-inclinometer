@@ -33,8 +33,11 @@ export class Inclinometer {
     // Target tilt from player movement + slope gradient + manual adjustment
     const velocityFactor = player.vx / player.moveSpeed;
     const slopeTilt = (player.currentSlope || 0) * 0.55;
+    const beamSensitivity = player.onBalanceBeam ? 1.35 : 1.0;
     const targetAngle =
-      steer * 0.22 + velocityFactor * 0.16 + slopeTilt + manualTilt * 0.34;
+      (steer * 0.22 + velocityFactor * 0.16) * beamSensitivity +
+      slopeTilt +
+      manualTilt * 0.34;
 
     // Spring-damper for the two-node shuttle-weft beam
     const beamStiffness = 28;

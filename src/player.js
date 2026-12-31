@@ -17,6 +17,8 @@ export class Player {
 
     this.onGround = false;
     this.currentSlope = 0;
+    this.onBalanceBeam = false;
+    this.onBalanceBeam = false;
     this.coyoteTime = 0.1;
     this.coyoteTimer = 0;
     this.jumpBufferTime = 0.12;
@@ -88,6 +90,7 @@ export class Player {
     this.y += this.vy * dt;
     this.onGround = false;
     this.currentSlope = 0;
+    this.onBalanceBeam = false;
 
     const newBottom = this.y + this.height;
 
@@ -111,6 +114,7 @@ export class Player {
           this.vy = 0;
           this.onGround = true;
           this.currentSlope = slope;
+          this.onBalanceBeam = plat.kind === "balance-beam";
           break;
         }
       }

@@ -12,7 +12,7 @@ const world = createWorld();
 const player = new Player(120, 880);
 const camera = new Camera(window.innerWidth, window.innerHeight);
 const inclinometer = new Inclinometer();
-const cargo = new Cargo(1120, 930, 1540, 570);
+const cargo = new Cargo(1120, 930, 2220, 470);
 
 const input = {
   left: false,

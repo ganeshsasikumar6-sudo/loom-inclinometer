@@ -155,12 +155,21 @@ function drawPlatforms(ctx, world) {
       }
     } else {
       const isBeam = plat.kind === "beam";
-      ctx.fillStyle = isBeam ? "#69452c" : "#7c5335";
+      const isBalanceBeam = plat.kind === "balance-beam";
+      ctx.fillStyle = isBalanceBeam
+        ? "#8a5a36"
+        : isBeam
+          ? "#69452c"
+          : "#7c5335";
       ctx.fillRect(plat.x, plat.y, plat.width, plat.height);
 
       // Top highlight
-      ctx.fillStyle = isBeam ? "#875c3d" : "#9c6b46";
-      ctx.fillRect(plat.x, plat.y, plat.width, 5);
+      ctx.fillStyle = isBalanceBeam
+        ? "#e8a838"
+        : isBeam
+          ? "#875c3d"
+          : "#9c6b46";
+      ctx.fillRect(plat.x, plat.y, plat.width, isBalanceBeam ? 3 : 5);
 
       // Bottom shadow
       ctx.fillStyle = "#3f2819";
