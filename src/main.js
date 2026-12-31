@@ -3,6 +3,8 @@ import { Player } from "./player.js";
 import { Camera } from "./camera.js";
 import { Inclinometer } from "./inclinometer.js";
 import { Cargo } from "./cargo.js";
+import { sound } from "./audio.js";
+import { ParticleSystem } from "./particles.js";
 import { renderScene } from "./renderer.js";
 
 const canvas = document.getElementById("game-canvas");
@@ -13,6 +15,7 @@ let player = new Player(120, 880);
 const camera = new Camera(window.innerWidth, window.innerHeight);
 let inclinometer = new Inclinometer();
 let cargo = new Cargo(1120, 930, 2820, 140);
+const particles = new ParticleSystem();
 let currentLevel = 1;
 
 const endOverlay = document.getElementById("end-overlay");
@@ -31,6 +34,13 @@ function resetRun(levelDelta = 0) {
 
 btnRestart.addEventListener("click", () => resetRun(0));
 btnNext.addEventListener("click", () => resetRun(1));
+
+const btnMute = document.getElementById("btn-mute");
+btnMute.addEventListener("click", () => {
+  sound.init();
+  const muted = sound.toggleMute();
+  btnMute.textContent = muted ? "🔇" : "🔊";
+});
 
 const input = {
   left: false,
@@ -57,6 +67,7 @@ window.addEventListener("resize", resizeCanvas);
 resizeCanvas();
 
 window.addEventListener("keydown", (e) => {
+  sound.init();
   if (
     e.code === "ArrowLeft" ||
     e.code === "ArrowRight" ||
@@ -68,12 +79,24 @@ window.addEventListener("keydown", (e) => {
   if (e.code === "ArrowLeft" || e.code === "KeyA") input.left = true;
   if (e.code === "ArrowRight" || e.code === "KeyD") input.right = true;
   if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+    if (!input.jump && player.onGround) {
+      sound.playJump();
+      particles.emit(player.x + player.width / 2, player.y + player.height, 6, "#d9c3a3");
+    }
     input.jump = true;
   }
   if (e.code === "KeyQ") input.tiltLeft = true;
   if (e.code === "KeyE") input.tiltRight = true;
   if (e.code === "KeyS" || e.code === "ArrowDown") input.tuck = true;
-  if (e.code === "KeyF") cargo.toggleCarry(player);
+  if (e.code === "KeyF") {
+    const wasCarried = cargo.carried;
+    cargo.toggleCarry(player);
+    if (!wasCarried && cargo.carried) {
+      sound.playPickup();
+      particles.emit(cargo.x + cargo.width / 2, cargo.y + cargo.height / 2, 10, "#e8a838");
+    }
+  }
+  if (e.code === "KeyR") resetRun(0);
 });
 
 window.addEventListener("keyup", (e) => {
@@ -114,14 +137,18 @@ function gameLoop(now) {
     player.update(dt, input, world, inclinometer, cargo, activeColor);
     inclinometer.update(dt, input, player);
     cargo.update(dt, player, inclinometer, input, world);
+    particles.update(dt);
   } else if (endOverlay.classList.contains("hidden")) {
     endOverlay.classList.remove("hidden");
     if (cargo.delivered) {
+      sound.playWin();
+      particles.emit(cargo.x + cargo.width / 2, cargo.y, 18, "#6b9e64");
       endTitle.textContent = `Level ${currentLevel} Complete!`;
       endSubtitle.textContent =
         "The tapestry bale reached the Grand Loft summit safely.";
       btnNext.classList.remove("hidden");
     } else {
+      sound.playFail();
       endTitle.textContent = "Cargo Lost!";
       endSubtitle.textContent = cargo.failReason;
       btnNext.classList.add("hidden");
@@ -136,6 +163,7 @@ function gameLoop(now) {
     inclinometer,
     cargo,
     barrierCycle,
+    particles,
     elapsedSec
   );
 

@@ -43,11 +43,26 @@ html, body {
 }
 
 .hud-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: #f4d3a1;
   margin-bottom: 6px;
+}
+
+#btn-mute {
+  pointer-events: auto;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(222, 184, 135, 0.35);
+  border-radius: 5px;
+  color: #f5eadc;
+  font-size: 12px;
+  padding: 2px 6px;
+  cursor: pointer;
 }
 
 .hud-controls {

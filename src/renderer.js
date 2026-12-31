@@ -8,6 +8,7 @@ export function renderScene(
   inclinometer,
   cargo,
   barrierCycle,
+  particles,
   time
 ) {
   const { viewportWidth: vw, viewportHeight: vh } = camera;
@@ -35,6 +36,7 @@ export function renderScene(
   );
   if (cargo) drawCargoAndGoal(ctx, cargo, player);
   drawPlayer(ctx, player);
+  if (particles) particles.draw(ctx);
 
   ctx.restore();
 
