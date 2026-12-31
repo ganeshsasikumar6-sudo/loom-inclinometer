@@ -150,6 +150,21 @@ function drawPlatforms(ctx, world) {
       ctx.lineTo(plat.x + plat.width, plat.yEnd);
       ctx.stroke();
       ctx.restore();
+    } else if (plat.kind === "rotating") {
+      ctx.save();
+      const pivotX = plat.x + plat.width / 2;
+      const pivotY = plat.y;
+      ctx.translate(pivotX, pivotY);
+      ctx.rotate(plat.currentAngle || 0);
+      ctx.fillStyle = "#69452c";
+      ctx.fillRect(-plat.width / 2, 0, plat.width, plat.height);
+      ctx.fillStyle = "#3b8ea5";
+      ctx.fillRect(-plat.width / 2, 0, plat.width, 4);
+      ctx.fillStyle = "#f4d3a1";
+      ctx.beginPath();
+      ctx.arc(0, plat.height / 2, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     } else if (plat.kind === "floor") {
       ctx.fillStyle = "#5c3d28";
       ctx.fillRect(plat.x, plat.y, plat.width, plat.height);

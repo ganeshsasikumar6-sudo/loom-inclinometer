@@ -1,4 +1,4 @@
-export const WORLD_WIDTH = 2400;
+export const WORLD_WIDTH = 3000;
 export const WORLD_HEIGHT = 1100;
 
 export const THREAD_PALETTE = [
@@ -61,6 +61,32 @@ export function createWorld() {
     { x: 1790, y: 260, width: 140, height: 18, kind: "balance-beam" },
     { x: 1930, y: 260, width: 270, height: 18, kind: "slope", yEnd: 200 },
     { x: 2200, y: 200, width: 130, height: 22, kind: "beam" },
+
+    // Phase 17: Grand Loft Extension (rotating platforms, narrow bridges, final gallery)
+    {
+      x: 2380,
+      y: 230,
+      width: 150,
+      height: 18,
+      kind: "rotating",
+      maxTilt: 0.22,
+      speed: 1.3,
+      phase: 0.4,
+      currentAngle: 0,
+    },
+    { x: 2575, y: 260, width: 90, height: 18, kind: "plank" },
+    {
+      x: 2700,
+      y: 285,
+      width: 110,
+      height: 18,
+      kind: "rotating",
+      maxTilt: 0.18,
+      speed: 1.6,
+      phase: 2.0,
+      currentAngle: 0,
+    },
+    { x: 2810, y: 300, width: 150, height: 22, kind: "beam" },
 
     // Moving platforms (horizontal & vertical)
     {
@@ -255,13 +281,17 @@ export function createWorld() {
 
 export function updateWorld(world, time) {
   for (const plat of world.platforms) {
-    if (plat.kind !== "moving") continue;
-    const prevX = plat.x;
-    const prevY = plat.y;
-    const offset = Math.sin(time * plat.speed + plat.phase);
-    plat.x = plat.baseX + offset * plat.moveX;
-    plat.y = plat.baseY + offset * plat.moveY;
-    plat.dx = plat.x - prevX;
-    plat.dy = plat.y - prevY;
+    if (plat.kind === "moving") {
+      const prevX = plat.x;
+      const prevY = plat.y;
+      const offset = Math.sin(time * plat.speed + plat.phase);
+      plat.x = plat.baseX + offset * plat.moveX;
+      plat.y = plat.baseY + offset * plat.moveY;
+      plat.dx = plat.x - prevX;
+      plat.dy = plat.y - prevY;
+    } else if (plat.kind === "rotating") {
+      plat.currentAngle =
+        Math.sin(time * plat.speed + plat.phase) * plat.maxTilt;
+    }
   }
 }

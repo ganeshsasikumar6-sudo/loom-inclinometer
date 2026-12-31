@@ -140,6 +140,12 @@ export class Player {
           const t = Math.max(0, Math.min(1, (centerX - plat.x) / plat.width));
           surfaceY = plat.y + (plat.yEnd - plat.y) * t;
           slope = (plat.yEnd - plat.y) / plat.width;
+        } else if (plat.kind === "rotating") {
+          const centerX = this.x + this.width / 2;
+          const pivotX = plat.x + plat.width / 2;
+          const angle = plat.currentAngle || 0;
+          surfaceY = plat.y + Math.tan(angle) * (centerX - pivotX);
+          slope = Math.tan(angle);
         }
 
         if (prevBottom <= surfaceY + 10 && newBottom >= surfaceY) {
