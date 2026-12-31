@@ -1,4 +1,4 @@
-import { createWorld } from "./world.js";
+import { createWorld, updateWorld } from "./world.js";
 import { Player } from "./player.js";
 import { Camera } from "./camera.js";
 import { Inclinometer } from "./inclinometer.js";
@@ -90,6 +90,7 @@ function gameLoop(now) {
     progress: phaseProgress,
   };
 
+  updateWorld(world, elapsedSec);
   player.update(dt, input, world, inclinometer, cargo, activeColor);
   inclinometer.update(dt, input, player);
   cargo.update(dt, player, inclinometer, input, world);

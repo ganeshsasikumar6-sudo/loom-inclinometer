@@ -51,6 +51,38 @@ export function createWorld() {
     { x: 1830, y: 550, width: 180, height: 18, kind: "balance-beam" },
     { x: 2050, y: 550, width: 140, height: 18, kind: "slope", yEnd: 470 },
     { x: 2190, y: 470, width: 120, height: 22, kind: "beam" },
+
+    // Moving platforms (horizontal & vertical)
+    {
+      x: 840,
+      y: 640,
+      baseX: 840,
+      baseY: 640,
+      width: 120,
+      height: 20,
+      kind: "moving",
+      moveX: 90,
+      moveY: 0,
+      speed: 1.4,
+      phase: 0,
+      dx: 0,
+      dy: 0,
+    },
+    {
+      x: 1690,
+      y: 720,
+      baseX: 1690,
+      baseY: 720,
+      width: 110,
+      height: 20,
+      kind: "moving",
+      moveX: 0,
+      moveY: 85,
+      speed: 1.6,
+      phase: 1.2,
+      dx: 0,
+      dy: 0,
+    },
   ];
 
   // Weaving machines (looms) placed on the floor and platforms
@@ -184,4 +216,17 @@ export function createWorld() {
     barriers,
     tangledThreads,
   };
+}
+
+export function updateWorld(world, time) {
+  for (const plat of world.platforms) {
+    if (plat.kind !== "moving") continue;
+    const prevX = plat.x;
+    const prevY = plat.y;
+    const offset = Math.sin(time * plat.speed + plat.phase);
+    plat.x = plat.baseX + offset * plat.moveX;
+    plat.y = plat.baseY + offset * plat.moveY;
+    plat.dx = plat.x - prevX;
+    plat.dy = plat.y - prevY;
+  }
 }

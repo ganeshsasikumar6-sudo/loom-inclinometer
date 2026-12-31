@@ -18,6 +18,7 @@ export class Player {
     this.onGround = false;
     this.currentSlope = 0;
     this.onBalanceBeam = false;
+    this.standingPlatform = null;
     this.onBalanceBeam = false;
     this.coyoteTime = 0.1;
     this.coyoteTimer = 0;
@@ -30,6 +31,12 @@ export class Player {
   }
 
   update(dt, input, world, inclinometer, cargo, activeColor) {
+    // Carry player along with moving platform if standing on one
+    if (this.onGround && this.standingPlatform && this.standingPlatform.kind === "moving") {
+      this.x += this.standingPlatform.dx || 0;
+      this.y += this.standingPlatform.dy || 0;
+    }
+
     // Horizontal movement with smooth acceleration
     let moveDir = 0;
     if (input.left) moveDir -= 1;
@@ -116,6 +123,7 @@ export class Player {
     this.onGround = false;
     this.currentSlope = 0;
     this.onBalanceBeam = false;
+    this.standingPlatform = null;
 
     const newBottom = this.y + this.height;
 
@@ -140,6 +148,7 @@ export class Player {
           this.onGround = true;
           this.currentSlope = slope;
           this.onBalanceBeam = plat.kind === "balance-beam";
+          this.standingPlatform = plat;
           break;
         }
       }
