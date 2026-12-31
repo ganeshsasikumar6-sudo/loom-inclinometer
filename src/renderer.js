@@ -1,0 +1,262 @@
+export function renderScene(ctx, world, player, camera, time) {
+  const { viewportWidth: vw, viewportHeight: vh } = camera;
+
+  // Clear viewport
+  ctx.fillStyle = "#241a15";
+  ctx.fillRect(0, 0, vw, vh);
+
+  ctx.save();
+  ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
+
+  drawLoftBackdrop(ctx, world);
+  drawSkylightBeams(ctx, world);
+  drawHangingThreads(ctx, world, time);
+  drawPlatforms(ctx, world);
+  drawSpoolRacks(ctx, world);
+  drawLooms(ctx, world, time);
+  drawPlayer(ctx, player);
+
+  ctx.restore();
+}
+
+function drawLoftBackdrop(ctx, world) {
+  // Warm plaster/timber wall
+  const grad = ctx.createLinearGradient(0, 0, 0, world.height);
+  grad.addColorStop(0, "#2f221b");
+  grad.addColorStop(0.6, "#3a2a21");
+  grad.addColorStop(1, "#261b15");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, world.width, world.height);
+
+  // Vertical timber support posts
+  ctx.fillStyle = "#231812";
+  for (let x = 180; x < world.width; x += 380) {
+    ctx.fillRect(x, 100, 26, world.height - 100);
+  }
+
+  // Ceiling rafters
+  ctx.fillStyle = "#1d140f";
+  ctx.fillRect(0, 0, world.width, 120);
+  ctx.fillStyle = "#2b1d15";
+  for (let x = 60; x < world.width; x += 160) {
+    ctx.fillRect(x, 96, 20, 28);
+  }
+}
+
+function drawSkylightBeams(ctx, world) {
+  for (const sky of world.skylights) {
+    // Window pane
+    ctx.fillStyle = "#f4dfb6";
+    ctx.fillRect(sky.x, sky.y, sky.width, sky.height);
+
+    // Mullions
+    ctx.fillStyle = "#2c1e16";
+    ctx.fillRect(sky.x + sky.width / 2 - 4, sky.y, 8, sky.height);
+
+    // Soft light beam into the loft
+    const beamGrad = ctx.createLinearGradient(
+      sky.x,
+      sky.y + sky.height,
+      sky.x,
+      sky.y + 520
+    );
+    beamGrad.addColorStop(0, "rgba(255, 232, 185, 0.14)");
+    beamGrad.addColorStop(1, "rgba(255, 232, 185, 0)");
+    ctx.fillStyle = beamGrad;
+
+    ctx.beginPath();
+    ctx.moveTo(sky.x, sky.y + sky.height);
+    ctx.lineTo(sky.x + sky.width, sky.y + sky.height);
+    ctx.lineTo(sky.x + sky.width + 90, sky.y + 520);
+    ctx.lineTo(sky.x - 50, sky.y + 520);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+function drawHangingThreads(ctx, world, time) {
+  for (const t of world.hangingThreads) {
+    const sway = Math.sin(time * 1.4 + t.swayOffset) * 7;
+
+    ctx.strokeStyle = t.color;
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(t.x, t.y);
+    ctx.quadraticCurveTo(
+      t.x + sway * 0.5,
+      t.y + t.length * 0.55,
+      t.x + sway,
+      t.y + t.length
+    );
+    ctx.stroke();
+
+    // Small tassel / skein knot at bottom
+    ctx.fillStyle = t.color;
+    ctx.beginPath();
+    ctx.arc(t.x + sway, t.y + t.length, 5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function drawPlatforms(ctx, world) {
+  for (const plat of world.platforms) {
+    if (plat.kind === "floor") {
+      ctx.fillStyle = "#5c3d28";
+      ctx.fillRect(plat.x, plat.y, plat.width, plat.height);
+
+      // Floorboard top trim
+      ctx.fillStyle = "#7a5236";
+      ctx.fillRect(plat.x, plat.y, plat.width, 10);
+
+      // Plank seams
+      ctx.strokeStyle = "#412a1b";
+      ctx.lineWidth = 2;
+      for (let x = 0; x < plat.width; x += 90) {
+        ctx.beginPath();
+        ctx.moveTo(x, plat.y);
+        ctx.lineTo(x, plat.y + 10);
+        ctx.stroke();
+      }
+    } else {
+      const isBeam = plat.kind === "beam";
+      ctx.fillStyle = isBeam ? "#69452c" : "#7c5335";
+      ctx.fillRect(plat.x, plat.y, plat.width, plat.height);
+
+      // Top highlight
+      ctx.fillStyle = isBeam ? "#875c3d" : "#9c6b46";
+      ctx.fillRect(plat.x, plat.y, plat.width, 5);
+
+      // Bottom shadow
+      ctx.fillStyle = "#3f2819";
+      ctx.fillRect(plat.x, plat.y + plat.height - 4, plat.width, 4);
+
+      // Support brackets
+      ctx.fillStyle = "#4a301e";
+      ctx.fillRect(plat.x + 14, plat.y + plat.height, 10, 14);
+      ctx.fillRect(plat.x + plat.width - 24, plat.y + plat.height, 10, 14);
+    }
+  }
+}
+
+function drawSpoolRacks(ctx, world) {
+  for (const rack of world.spoolRacks) {
+    const baseW = 74;
+    const baseH = 54;
+    const left = rack.x;
+    const top = rack.y - baseH;
+
+    // Wooden stand
+    ctx.fillStyle = "#5a3a24";
+    ctx.fillRect(left, top, 6, baseH);
+    ctx.fillRect(left + baseW - 6, top, 6, baseH);
+    ctx.fillRect(left - 4, rack.y - 6, baseW + 8, 6);
+
+    // Spools
+    rack.colors.forEach((color, idx) => {
+      const sx = left + 10 + idx * 15;
+      const sy = top + 12;
+      ctx.fillStyle = color;
+      ctx.fillRect(sx, sy, 10, 26);
+      ctx.fillStyle = "#d9c3a3";
+      ctx.fillRect(sx - 1, sy - 2, 12, 3);
+      ctx.fillRect(sx - 1, sy + 25, 12, 3);
+    });
+  }
+}
+
+function drawLooms(ctx, world, time) {
+  for (const loom of world.looms) {
+    const left = loom.x;
+    const top = loom.y - loom.height;
+    const w = loom.width;
+    const h = loom.height;
+
+    // Outer wooden frame
+    ctx.fillStyle = "#5b3b24";
+    ctx.fillRect(left, top, 12, h); // left post
+    ctx.fillRect(left + w - 12, top, 12, h); // right post
+    ctx.fillRect(left, top, w, 12); // top beam
+    ctx.fillRect(left + 6, loom.y - 22, w - 12, 10); // lower breast beam
+
+    // Vertical warp threads
+    const warpStart = left + 22;
+    const warpEnd = left + w - 22;
+    ctx.strokeStyle = "rgba(240, 226, 200, 0.55)";
+    ctx.lineWidth = 1.5;
+    for (let wx = warpStart; wx <= warpEnd; wx += 7) {
+      ctx.beginPath();
+      ctx.moveTo(wx, top + 12);
+      ctx.lineTo(wx, loom.y - 22);
+      ctx.stroke();
+    }
+
+    // Woven tapestry section (colorful horizontal bands)
+    const bandHeight = 10;
+    const tapestryBottom = loom.y - 24;
+    loom.colors.forEach((color, idx) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(
+        warpStart - 2,
+        tapestryBottom - (idx + 1) * bandHeight,
+        warpEnd - warpStart + 4,
+        bandHeight - 1
+      );
+    });
+
+    // Animated heddle bar
+    const heddleY = top + 36 + Math.sin(time * 2.2 + loom.phase) * 6;
+    ctx.fillStyle = "#8a5d3b";
+    ctx.fillRect(left + 12, heddleY, w - 24, 6);
+
+    // Animated shuttle gliding across
+    const shuttleProgress = (Math.sin(time * 1.8 + loom.phase) + 1) / 2;
+    const shuttleX =
+      warpStart + shuttleProgress * (warpEnd - warpStart - 22);
+    const shuttleY = tapestryBottom - loom.colors.length * bandHeight - 10;
+    ctx.fillStyle = "#d99b52";
+    ctx.fillRect(shuttleX, shuttleY, 22, 6);
+  }
+}
+
+function drawPlayer(ctx, player) {
+  const { x, y, width, height, facing, walkCycle, onGround } = player;
+  const cx = x + width / 2;
+  const legSwing = onGround ? Math.sin(walkCycle) * 5 : 4;
+
+  // Shadow on ground/platform
+  if (onGround) {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+    ctx.beginPath();
+    ctx.ellipse(cx, y + height, 14, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Legs
+  ctx.fillStyle = "#2d2623";
+  ctx.fillRect(cx - 8 + legSwing * 0.5, y + height - 16, 6, 16);
+  ctx.fillRect(cx + 2 - legSwing * 0.5, y + height - 16, 6, 16);
+
+  // Tunic / body
+  ctx.fillStyle = "#3b8ea5";
+  ctx.fillRect(x + 5, y + 18, width - 10, 22);
+
+  // Weaver's apron
+  ctx.fillStyle = "#e6d3b3";
+  ctx.fillRect(x + 8, y + 23, width - 16, 17);
+
+  // Head
+  ctx.fillStyle = "#f0c7a4";
+  ctx.beginPath();
+  ctx.arc(cx, y + 11, 10, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Headband / scarf
+  ctx.fillStyle = "#e05a47";
+  ctx.fillRect(cx - 10, y + 4, 20, 4);
+
+  // Eye
+  ctx.fillStyle = "#1f1815";
+  const eyeX = facing === 1 ? cx + 4 : cx - 6;
+  ctx.fillRect(eyeX, y + 9, 2.5, 3);
+}

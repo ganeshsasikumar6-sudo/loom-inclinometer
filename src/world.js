@@ -1,0 +1,131 @@
+export const WORLD_WIDTH = 2400;
+export const WORLD_HEIGHT = 1100;
+
+export const THREAD_PALETTE = [
+  "#e05a47", // madder red
+  "#e8a838", // saffron gold
+  "#3b8ea5", // indigo teal
+  "#6b9e64", // sage green
+  "#c96480", // rosewood
+  "#d9c3a3", // natural linen
+  "#7b5ea7", // royal plum
+];
+
+export function createWorld() {
+  // Wooden platforms (x, y, width, height, kind)
+  const platforms = [
+    // Main loft floor
+    { x: 0, y: 960, width: WORLD_WIDTH, height: 140, kind: "floor" },
+
+    // Lower-left & center-left workbenches / platforms
+    { x: 140, y: 820, width: 280, height: 24, kind: "plank" },
+    { x: 520, y: 740, width: 320, height: 24, kind: "plank" },
+    { x: 180, y: 610, width: 260, height: 24, kind: "plank" },
+
+    // Upper-left mezzanine
+    { x: 540, y: 490, width: 380, height: 26, kind: "beam" },
+
+    // Center catwalk
+    { x: 1000, y: 640, width: 420, height: 26, kind: "beam" },
+    { x: 1060, y: 420, width: 300, height: 24, kind: "plank" },
+
+    // Right-side tiered loft
+    { x: 1520, y: 780, width: 340, height: 24, kind: "plank" },
+    { x: 1920, y: 680, width: 340, height: 24, kind: "plank" },
+    { x: 1580, y: 540, width: 320, height: 26, kind: "beam" },
+    { x: 1980, y: 430, width: 280, height: 24, kind: "plank" },
+  ];
+
+  // Weaving machines (looms) placed on the floor and platforms
+  const looms = [
+    {
+      id: "loom-floor-left",
+      x: 220,
+      y: 960,
+      width: 170,
+      height: 150,
+      colors: ["#e05a47", "#e8a838", "#3b8ea5"],
+      phase: 0.0,
+    },
+    {
+      id: "loom-center-floor",
+      x: 1100,
+      y: 960,
+      width: 210,
+      height: 165,
+      colors: ["#3b8ea5", "#d9c3a3", "#c96480", "#e8a838"],
+      phase: 1.4,
+    },
+    {
+      id: "loom-mezzanine",
+      x: 640,
+      y: 490,
+      width: 160,
+      height: 140,
+      colors: ["#6b9e64", "#e8a838", "#7b5ea7"],
+      phase: 2.6,
+    },
+    {
+      id: "loom-right-mid",
+      x: 1620,
+      y: 780,
+      width: 165,
+      height: 145,
+      colors: ["#c96480", "#e05a47", "#d9c3a3"],
+      phase: 0.8,
+    },
+    {
+      id: "loom-right-floor",
+      x: 1980,
+      y: 960,
+      width: 190,
+      height: 155,
+      colors: ["#7b5ea7", "#3b8ea5", "#e8a838"],
+      phase: 3.1,
+    },
+  ];
+
+  // Colorful hanging thread skeins & draped yarns from rafters
+  const hangingThreads = [
+    { x: 110, y: 120, length: 240, color: "#e05a47", swayOffset: 0.2 },
+    { x: 132, y: 120, length: 210, color: "#e8a838", swayOffset: 0.9 },
+    { x: 154, y: 120, length: 260, color: "#3b8ea5", swayOffset: 1.5 },
+    { x: 470, y: 120, length: 190, color: "#c96480", swayOffset: 2.1 },
+    { x: 492, y: 120, length: 230, color: "#6b9e64", swayOffset: 2.7 },
+    { x: 940, y: 120, length: 250, color: "#7b5ea7", swayOffset: 0.5 },
+    { x: 965, y: 120, length: 220, color: "#e8a838", swayOffset: 1.2 },
+    { x: 990, y: 120, length: 270, color: "#e05a47", swayOffset: 1.9 },
+    { x: 1460, y: 120, length: 210, color: "#3b8ea5", swayOffset: 2.4 },
+    { x: 1484, y: 120, length: 245, color: "#d9c3a3", swayOffset: 3.0 },
+    { x: 1870, y: 120, length: 230, color: "#c96480", swayOffset: 0.7 },
+    { x: 1894, y: 120, length: 200, color: "#6b9e64", swayOffset: 1.4 },
+    { x: 2240, y: 120, length: 250, color: "#e8a838", swayOffset: 2.2 },
+    { x: 2264, y: 120, length: 220, color: "#e05a47", swayOffset: 2.9 },
+  ];
+
+  // Spool racks on platforms/floor
+  const spoolRacks = [
+    { x: 460, y: 960, colors: ["#e05a47", "#e8a838", "#3b8ea5", "#6b9e64"] },
+    { x: 1030, y: 640, colors: ["#7b5ea7", "#c96480", "#d9c3a3", "#e8a838"] },
+    { x: 1840, y: 960, colors: ["#3b8ea5", "#6b9e64", "#e05a47", "#7b5ea7"] },
+    { x: 2040, y: 430, colors: ["#e8a838", "#c96480", "#3b8ea5", "#d9c3a3"] },
+  ];
+
+  // Loft skylights
+  const skylights = [
+    { x: 280, y: 40, width: 220, height: 60 },
+    { x: 860, y: 40, width: 260, height: 60 },
+    { x: 1500, y: 40, width: 240, height: 60 },
+    { x: 2020, y: 40, width: 200, height: 60 },
+  ];
+
+  return {
+    width: WORLD_WIDTH,
+    height: WORLD_HEIGHT,
+    platforms,
+    looms,
+    hangingThreads,
+    spoolRacks,
+    skylights,
+  };
+}
