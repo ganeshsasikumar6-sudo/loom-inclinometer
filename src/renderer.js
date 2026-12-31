@@ -1,4 +1,4 @@
-export function renderScene(ctx, world, player, camera, time) {
+export function renderScene(ctx, world, player, camera, inclinometer, time) {
   const { viewportWidth: vw, viewportHeight: vh } = camera;
 
   // Clear viewport
@@ -17,6 +17,10 @@ export function renderScene(ctx, world, player, camera, time) {
   drawPlayer(ctx, player);
 
   ctx.restore();
+
+  if (inclinometer) {
+    drawInclinometerHUD(ctx, inclinometer, vw);
+  }
 }
 
 function drawLoftBackdrop(ctx, world) {
@@ -259,4 +263,107 @@ function drawPlayer(ctx, player) {
   ctx.fillStyle = "#1f1815";
   const eyeX = facing === 1 ? cx + 4 : cx - 6;
   ctx.fillRect(eyeX, y + 9, 2.5, 3);
+}
+
+function drawInclinometerHUD(ctx, inclinometer, viewportWidth) {
+  const panelW = 210;
+  const panelH = 148;
+  const px = viewportWidth - panelW - 16;
+  const py = 16;
+
+  // Panel background
+  ctx.save();
+  ctx.fillStyle = "rgba(24, 17, 13, 0.78)";
+  ctx.strokeStyle = "rgba(222, 184, 135, 0.35)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(px, py, panelW, panelH, 10);
+  ctx.fill();
+  ctx.stroke();
+
+  // Title
+  ctx.fillStyle = "#f4d3a1";
+  ctx.font = '600 12px "Segoe UI", system-ui, sans-serif';
+  ctx.textAlign = "center";
+  ctx.fillText("Shuttle-Weft Inclinometer", px + panelW / 2, py + 20);
+
+  const cx = px + panelW / 2;
+  const cy = py + 58;
+  const halfSpan = 64;
+
+  // Reference level arc & center tick
+  ctx.strokeStyle = "rgba(217, 195, 163, 0.25)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 48, Math.PI * 0.2, Math.PI * 0.8);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + 44);
+  ctx.lineTo(cx, cy + 54);
+  ctx.stroke();
+
+  // Two-node shuttle-weft beam
+  const dx = Math.cos(inclinometer.angle) * halfSpan;
+  const dy = Math.sin(inclinometer.angle) * halfSpan;
+  const leftX = cx - dx;
+  const leftY = cy - dy;
+  const rightX = cx + dx;
+  const rightY = cy + dy;
+
+  // Weft thread line
+  ctx.strokeStyle = "#e8a838";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(leftX, leftY);
+  ctx.lineTo(rightX, rightY);
+  ctx.stroke();
+
+  // Two balancing nodes
+  const drawNode = (nx, ny, color) => {
+    ctx.fillStyle = "#5b3b24";
+    ctx.beginPath();
+    ctx.arc(nx, ny, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+  };
+  drawNode(leftX, leftY, "#e05a47");
+  drawNode(rightX, rightY, "#3b8ea5");
+
+  // Center pivot
+  ctx.fillStyle = "#f4d3a1";
+  ctx.beginPath();
+  ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Plumb-bob suspended from center pivot
+  const plumbLen = 58;
+  const bobX = cx + Math.sin(inclinometer.plumbAngle) * plumbLen;
+  const bobY = cy + Math.cos(inclinometer.plumbAngle) * plumbLen;
+
+  ctx.strokeStyle = "#d9c3a3";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(bobX, bobY);
+  ctx.stroke();
+
+  // Brass plumb-bob weight
+  ctx.fillStyle = "#e8a838";
+  ctx.beginPath();
+  ctx.moveTo(bobX, bobY + 9);
+  ctx.lineTo(bobX - 6, bobY - 2);
+  ctx.lineTo(bobX + 6, bobY - 2);
+  ctx.closePath();
+  ctx.fill();
+
+  // Angle readout
+  const deg = Math.round((inclinometer.angle * 180) / Math.PI);
+  ctx.fillStyle = "#d9c7b2";
+  ctx.font = '11px "Segoe UI", system-ui, sans-serif';
+  ctx.fillText(`Tilt: ${deg >= 0 ? "+" : ""}${deg}°`, cx, py + panelH - 10);
+
+  ctx.restore();
 }

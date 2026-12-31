@@ -1,6 +1,7 @@
 import { createWorld } from "./world.js";
 import { Player } from "./player.js";
 import { Camera } from "./camera.js";
+import { Inclinometer } from "./inclinometer.js";
 import { renderScene } from "./renderer.js";
 
 const canvas = document.getElementById("game-canvas");
@@ -9,6 +10,7 @@ const ctx = canvas.getContext("2d");
 const world = createWorld();
 const player = new Player(120, 880);
 const camera = new Camera(window.innerWidth, window.innerHeight);
+const inclinometer = new Inclinometer();
 
 const input = {
   left: false,
@@ -62,8 +64,9 @@ function gameLoop(now) {
   lastTime = now;
 
   player.update(dt, input, world);
+  inclinometer.update(dt, input, player);
   camera.update(dt, player, world);
-  renderScene(ctx, world, player, camera, now / 1000);
+  renderScene(ctx, world, player, camera, inclinometer, now / 1000);
 
   requestAnimationFrame(gameLoop);
 }

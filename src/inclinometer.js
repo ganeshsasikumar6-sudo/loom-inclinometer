@@ -1,0 +1,49 @@
+export class Inclinometer {
+  constructor() {
+    // Tilt angle in radians (-maxAngle to +maxAngle)
+    this.angle = 0;
+    this.angularVelocity = 0;
+    this.maxAngle = 0.48; // ~27.5 degrees
+
+    // Plumb-bob swing angle relative to vertical
+    this.plumbAngle = 0;
+    this.plumbVelocity = 0;
+
+    // Two balancing node heights (normalized -1 to 1)
+    this.leftNodeLoad = 0;
+    this.rightNodeLoad = 0;
+  }
+
+  update(dt, input, player) {
+    // Player horizontal input shifts weight between the two balancing nodes
+    let steer = 0;
+    if (input.left) steer -= 1;
+    if (input.right) steer += 1;
+
+    // Target tilt from player input and velocity
+    const velocityFactor = player.vx / player.moveSpeed;
+    const targetAngle = (steer * 0.22 + velocityFactor * 0.16);
+
+    // Spring-damper for the two-node shuttle-weft beam
+    const beamStiffness = 28;
+    const beamDamping = 7.5;
+    const beamForce = (targetAngle - this.angle) * beamStiffness;
+    this.angularVelocity += beamForce * dt;
+    this.angularVelocity *= Math.exp(-beamDamping * dt);
+    this.angle += this.angularVelocity * dt;
+    this.angle = Math.max(-this.maxAngle, Math.min(this.maxAngle, this.angle));
+
+    // Update two balancing node loads
+    this.leftNodeLoad = -this.angle / this.maxAngle;
+    this.rightNodeLoad = this.angle / this.maxAngle;
+
+    // Plumb-bob responds to gravity (wants to hang at 0) + inertial kick from beam & player
+    const plumbStiffness = 34;
+    const plumbDamping = 5.2;
+    const targetPlumb = -this.angle * 0.85 - velocityFactor * 0.18;
+    const plumbForce = (targetPlumb - this.plumbAngle) * plumbStiffness;
+    this.plumbVelocity += plumbForce * dt;
+    this.plumbVelocity *= Math.exp(-plumbDamping * dt);
+    this.plumbAngle += this.plumbVelocity * dt;
+  }
+}
