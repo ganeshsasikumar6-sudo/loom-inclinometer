@@ -37,6 +37,14 @@ export function createWorld() {
 
     // Sloped bridge platform for cargo transport
     { x: 760, y: 960, width: 340, height: 22, kind: "slope", yEnd: 870 },
+
+    // Steep switchback path (alternating right -> left -> right slopes)
+    { x: 1180, y: 960, width: 300, height: 20, kind: "slope", yEnd: 830 },
+    { x: 1480, y: 830, width: 110, height: 20, kind: "plank" },
+    { x: 1200, y: 700, width: 280, height: 20, kind: "slope", yEnd: 830 },
+    { x: 1090, y: 700, width: 110, height: 20, kind: "plank" },
+    { x: 1200, y: 700, width: 300, height: 20, kind: "slope", yEnd: 570 },
+    { x: 1500, y: 570, width: 140, height: 22, kind: "beam" },
   ];
 
   // Weaving machines (looms) placed on the floor and platforms

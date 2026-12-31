@@ -16,6 +16,7 @@ export class Player {
     this.maxFallSpeed = 950;
 
     this.onGround = false;
+    this.currentSlope = 0;
     this.coyoteTime = 0.1;
     this.coyoteTimer = 0;
     this.jumpBufferTime = 0.12;
@@ -86,6 +87,7 @@ export class Player {
     const prevBottom = this.y + this.height;
     this.y += this.vy * dt;
     this.onGround = false;
+    this.currentSlope = 0;
 
     const newBottom = this.y + this.height;
 
@@ -96,16 +98,19 @@ export class Player {
         if (!withinX) continue;
 
         let surfaceY = plat.y;
+        let slope = 0;
         if (plat.kind === "slope") {
           const centerX = this.x + this.width / 2;
           const t = Math.max(0, Math.min(1, (centerX - plat.x) / plat.width));
           surfaceY = plat.y + (plat.yEnd - plat.y) * t;
+          slope = (plat.yEnd - plat.y) / plat.width;
         }
 
         if (prevBottom <= surfaceY + 10 && newBottom >= surfaceY) {
           this.y = surfaceY - this.height;
           this.vy = 0;
           this.onGround = true;
+          this.currentSlope = slope;
           break;
         }
       }

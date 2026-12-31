@@ -30,10 +30,11 @@ export class Inclinometer {
     if (input.tiltLeft) manualTilt -= 1;
     if (input.tiltRight) manualTilt += 1;
 
-    // Target tilt from player movement + manual adjustment
+    // Target tilt from player movement + slope gradient + manual adjustment
     const velocityFactor = player.vx / player.moveSpeed;
+    const slopeTilt = (player.currentSlope || 0) * 0.55;
     const targetAngle =
-      steer * 0.22 + velocityFactor * 0.16 + manualTilt * 0.32;
+      steer * 0.22 + velocityFactor * 0.16 + slopeTilt + manualTilt * 0.34;
 
     // Spring-damper for the two-node shuttle-weft beam
     const beamStiffness = 28;
