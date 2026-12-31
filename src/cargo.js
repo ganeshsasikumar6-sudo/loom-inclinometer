@@ -13,6 +13,8 @@ export class Cargo {
 
     this.carried = false;
     this.delivered = false;
+    this.failed = false;
+    this.failReason = "";
     this.tilt = 0;
     this.tipMeter = 0; // 0 to 1; at 1 the cargo tips over
     this.statusMessage = "";
@@ -70,13 +72,11 @@ export class Cargo {
             this.y < t.y + t.height;
           if (hit) {
             this.carried = false;
-            this.x = this.startX;
-            this.y = this.startY;
+            this.failed = true;
+            this.failReason =
+              "The tapestry bale snagged on tangled warp threads! Hold S/↓ to tuck cargo.";
             this.tilt = 0;
             this.tipMeter = 0;
-            this.statusMessage =
-              "Snagged on tangled warp threads! Hold S/↓ to tuck cargo.";
-            this.messageTimer = 3.0;
             return;
           }
         }
@@ -90,14 +90,12 @@ export class Cargo {
       }
 
       if (this.tipMeter >= 1) {
-        // Tipped over! Reset to start
+        // Tipped over! Trigger failure screen
         this.carried = false;
-        this.x = this.startX;
-        this.y = this.startY;
+        this.failed = true;
+        this.failReason =
+          "The tapestry bale tipped over! Keep the 4-node plumb-bob inside the safe zone.";
         this.tilt = 0;
-        this.tipMeter = 0;
-        this.statusMessage = "Cargo tipped over! Returned to start.";
-        this.messageTimer = 2.8;
         return;
       }
 

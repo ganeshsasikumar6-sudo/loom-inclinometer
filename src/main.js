@@ -9,10 +9,28 @@ const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
 
 const world = createWorld();
-const player = new Player(120, 880);
+let player = new Player(120, 880);
 const camera = new Camera(window.innerWidth, window.innerHeight);
-const inclinometer = new Inclinometer();
-const cargo = new Cargo(1120, 930, 2820, 140);
+let inclinometer = new Inclinometer();
+let cargo = new Cargo(1120, 930, 2820, 140);
+let currentLevel = 1;
+
+const endOverlay = document.getElementById("end-overlay");
+const endTitle = document.getElementById("end-title");
+const endSubtitle = document.getElementById("end-subtitle");
+const btnRestart = document.getElementById("btn-restart");
+const btnNext = document.getElementById("btn-next");
+
+function resetRun(levelDelta = 0) {
+  currentLevel += levelDelta;
+  player = new Player(120, 880);
+  inclinometer = new Inclinometer();
+  cargo = new Cargo(1120, 930, 2820, 140);
+  endOverlay.classList.add("hidden");
+}
+
+btnRestart.addEventListener("click", () => resetRun(0));
+btnNext.addEventListener("click", () => resetRun(1));
 
 const input = {
   left: false,
@@ -77,23 +95,38 @@ function gameLoop(now) {
   const dt = Math.min((now - lastTime) / 1000, 0.05);
   lastTime = now;
 
+  const cycleDuration = Math.max(2.4, CYCLE_DURATION - (currentLevel - 1) * 0.4);
   const elapsedSec = now / 1000;
-  const totalCycle = CYCLE_COLORS.length * CYCLE_DURATION;
+  const totalCycle = CYCLE_COLORS.length * cycleDuration;
   const cyclePos = elapsedSec % totalCycle;
-  const phaseIndex = Math.floor(cyclePos / CYCLE_DURATION);
+  const phaseIndex = Math.floor(cyclePos / cycleDuration);
   const activeColor = CYCLE_COLORS[phaseIndex];
-  const phaseProgress = (cyclePos % CYCLE_DURATION) / CYCLE_DURATION;
+  const phaseProgress = (cyclePos % cycleDuration) / cycleDuration;
   const barrierCycle = {
     activeColor,
     nextColor: CYCLE_COLORS[(phaseIndex + 1) % CYCLE_COLORS.length],
-    remaining: CYCLE_DURATION - (cyclePos % CYCLE_DURATION),
+    remaining: cycleDuration - (cyclePos % cycleDuration),
     progress: phaseProgress,
   };
 
-  updateWorld(world, elapsedSec);
-  player.update(dt, input, world, inclinometer, cargo, activeColor);
-  inclinometer.update(dt, input, player);
-  cargo.update(dt, player, inclinometer, input, world);
+  if (!cargo.delivered && !cargo.failed) {
+    updateWorld(world, elapsedSec);
+    player.update(dt, input, world, inclinometer, cargo, activeColor);
+    inclinometer.update(dt, input, player);
+    cargo.update(dt, player, inclinometer, input, world);
+  } else if (endOverlay.classList.contains("hidden")) {
+    endOverlay.classList.remove("hidden");
+    if (cargo.delivered) {
+      endTitle.textContent = `Level ${currentLevel} Complete!`;
+      endSubtitle.textContent =
+        "The tapestry bale reached the Grand Loft summit safely.";
+      btnNext.classList.remove("hidden");
+    } else {
+      endTitle.textContent = "Cargo Lost!";
+      endSubtitle.textContent = cargo.failReason;
+      btnNext.classList.add("hidden");
+    }
+  }
   camera.update(dt, player, world);
   renderScene(
     ctx,
