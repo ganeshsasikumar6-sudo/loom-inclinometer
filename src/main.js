@@ -29,6 +29,7 @@ function resetRun(levelDelta = 0) {
   player = new Player(120, 880);
   inclinometer = new Inclinometer();
   cargo = new Cargo(1120, 930, 2820, 140);
+  particles.particles.length = 0;
   endOverlay.classList.add("hidden");
 }
 
@@ -108,6 +109,15 @@ window.addEventListener("keyup", (e) => {
   if (e.code === "KeyQ") input.tiltLeft = false;
   if (e.code === "KeyE") input.tiltRight = false;
   if (e.code === "KeyS" || e.code === "ArrowDown") input.tuck = false;
+});
+
+window.addEventListener("blur", () => {
+  input.left = false;
+  input.right = false;
+  input.jump = false;
+  input.tiltLeft = false;
+  input.tiltRight = false;
+  input.tuck = false;
 });
 
 let lastTime = performance.now();
