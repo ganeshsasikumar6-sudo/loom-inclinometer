@@ -167,6 +167,12 @@ export function createWorld() {
     },
   ];
 
+  // Tangled warp thread obstacles (hang down over paths; tuck cargo with S/Down)
+  const tangledThreads = [
+    { x: 1320, y: 760, width: 46, height: 52 },
+    { x: 1890, y: 448, width: 52, height: 54 },
+  ];
+
   return {
     width: WORLD_WIDTH,
     height: WORLD_HEIGHT,
@@ -176,5 +182,6 @@ export function createWorld() {
     spoolRacks,
     skylights,
     barriers,
+    tangledThreads,
   };
 }

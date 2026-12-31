@@ -20,6 +20,7 @@ const input = {
   jump: false,
   tiltLeft: false,
   tiltRight: false,
+  tuck: false,
 };
 
 function resizeCanvas() {
@@ -53,6 +54,7 @@ window.addEventListener("keydown", (e) => {
   }
   if (e.code === "KeyQ") input.tiltLeft = true;
   if (e.code === "KeyE") input.tiltRight = true;
+  if (e.code === "KeyS" || e.code === "ArrowDown") input.tuck = true;
   if (e.code === "KeyF") cargo.toggleCarry(player);
 });
 
@@ -64,6 +66,7 @@ window.addEventListener("keyup", (e) => {
   }
   if (e.code === "KeyQ") input.tiltLeft = false;
   if (e.code === "KeyE") input.tiltRight = false;
+  if (e.code === "KeyS" || e.code === "ArrowDown") input.tuck = false;
 });
 
 let lastTime = performance.now();
@@ -89,7 +92,7 @@ function gameLoop(now) {
 
   player.update(dt, input, world, inclinometer, cargo, activeColor);
   inclinometer.update(dt, input, player);
-  cargo.update(dt, player, inclinometer);
+  cargo.update(dt, player, inclinometer, input, world);
   camera.update(dt, player, world);
   renderScene(
     ctx,

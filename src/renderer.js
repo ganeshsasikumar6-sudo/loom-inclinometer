@@ -25,6 +25,7 @@ export function renderScene(
   drawPlatforms(ctx, world);
   drawSpoolRacks(ctx, world);
   drawLooms(ctx, world, time);
+  drawTangledThreads(ctx, world);
   drawBarriers(
     ctx,
     world,
@@ -443,6 +444,33 @@ function drawInclinometerHUD(ctx, inclinometer, viewportWidth) {
   );
 
   ctx.restore();
+}
+
+function drawTangledThreads(ctx, world) {
+  if (!world.tangledThreads) return;
+
+  const colors = ["#e05a47", "#e8a838", "#c96480", "#d9c3a3"];
+  for (const t of world.tangledThreads) {
+    ctx.save();
+    ctx.fillStyle = "rgba(224, 90, 71, 0.14)";
+    ctx.fillRect(t.x, t.y, t.width, t.height);
+
+    // Tangled crisscross warp threads
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 6; i++) {
+      ctx.strokeStyle = colors[i % colors.length];
+      ctx.beginPath();
+      ctx.moveTo(t.x + (i * t.width) / 5, t.y);
+      ctx.lineTo(t.x + t.width - (i * t.width) / 5, t.y + t.height);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = "#ff9b8f";
+    ctx.font = '600 9px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = "center";
+    ctx.fillText("TANGLED WARP", t.x + t.width / 2, t.y - 4);
+    ctx.restore();
+  }
 }
 
 function drawBarriers(ctx, world, inclinometer, cargo, activeColor) {

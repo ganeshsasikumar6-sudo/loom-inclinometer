@@ -43,7 +43,7 @@ export class Cargo {
     }
   }
 
-  update(dt, player, inclinometer) {
+  update(dt, player, inclinometer, input, world) {
     if (this.messageTimer > 0) {
       this.messageTimer = Math.max(0, this.messageTimer - dt);
       if (this.messageTimer === 0) this.statusMessage = "";
@@ -52,10 +52,35 @@ export class Cargo {
     if (this.delivered) return;
 
     if (this.carried) {
-      // Position cargo above/in front of player
+      // Position cargo overhead, or tucked lower when holding Down / S
+      const tucked = input && input.tuck;
       this.x = player.x + (player.width - this.width) / 2;
-      this.y = player.y - this.height + 4;
+      this.y = tucked
+        ? player.y + player.height - this.height - 6
+        : player.y - this.height + 4;
       this.tilt = inclinometer.angle;
+
+      // Check collision with tangled warp threads
+      if (world && world.tangledThreads) {
+        for (const t of world.tangledThreads) {
+          const hit =
+            this.x + this.width > t.x &&
+            this.x < t.x + t.width &&
+            this.y + this.height > t.y &&
+            this.y < t.y + t.height;
+          if (hit) {
+            this.carried = false;
+            this.x = this.startX;
+            this.y = this.startY;
+            this.tilt = 0;
+            this.tipMeter = 0;
+            this.statusMessage =
+              "Snagged on tangled warp threads! Hold S/↓ to tuck cargo.";
+            this.messageTimer = 3.0;
+            return;
+          }
+        }
+      }
 
       // Tipping logic when inclinometer is unstable
       if (!inclinometer.isStable) {
